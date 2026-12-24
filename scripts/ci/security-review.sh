@@ -4,7 +4,7 @@ set -euo pipefail
 saida=$(mktemp)
 trap 'rm -f "$saida"' EXIT
 rc=0
-docker run --rm -v "$PWD:/src:ro" ghcr.io/google/osv-scanner:v1.9.2 -r --format json /src > "$saida" || rc=$?
+docker run --rm -v "$PWD:/src:ro" ghcr.io/google/osv-scanner:v2.8.1 scan source -r --format json /src > "$saida" || rc=$?
 [ "$rc" -le 1 ] || { echo "osv-scanner falhou (rc=$rc)" >&2; exit "$rc"; }
 python3 -I - "$saida" <<'PY'
 import json, sys
