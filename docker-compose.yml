@@ -57,7 +57,8 @@ services:
   # A api e o worker usam a mesma imagem; só o comando muda (ADR 0004).
   api:
     <<: *backend
-    command: horatio api
+    # Só a api aplica as migrações; o worker espera ela ficar de pé.
+    command: sh -c "horatio migrate && exec horatio api"
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
@@ -76,6 +77,9 @@ services:
   worker:
     <<: *backend
     command: horatio worker
+    depends_on:
+      api:
+        condition: service_healthy
 
   frontend:
     build:
