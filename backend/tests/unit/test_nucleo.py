@@ -208,6 +208,30 @@ def test_trabalhador_fica_fora_do_stream_do_chat():
         assert TAG_NOSTREAM in (trabalhador.tags or [])
 
 
+def test_iris_recebe_o_perfil_e_dispensa_chave_de_provedor():
+    import pytest
+    from langchain_openai import ChatOpenAI
+
+    base = {"modelos_falsos": False, "openai_api_key": None, "groq_api_key": None}
+    papeis = {"provedor_gerador": "iris", "modelo_gerador": "suporte"}
+    papeis |= {"provedor_trabalhador": "iris", "modelo_trabalhador": "decisao"}
+    fabrica = FabricaDeModelos(
+        Config(**base, **papeis, iris_url="http://iris:8088/", iris_chave="iris_x")
+    )
+
+    gerador, trabalhador = fabrica.gerador(), fabrica.trabalhador()
+    assert isinstance(gerador, ChatOpenAI)
+    assert gerador.model_name == "suporte"
+    assert str(gerador.openai_api_base) == "http://iris:8088/v1"
+    assert gerador.max_retries == 0
+    assert gerador.reasoning_effort is None
+    assert trabalhador.model_name == "decisao"
+    assert trabalhador.temperature == 0
+    assert TAG_NOSTREAM in (trabalhador.tags or [])
+    with pytest.raises(ValueError, match="IRIS_CHAVE"):
+        FabricaDeModelos(Config(**base, **papeis, iris_chave=None)).gerador()
+
+
 def test_provedor_desconhecido_e_erro_na_config():
     import pytest
     from pydantic import ValidationError
