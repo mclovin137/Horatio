@@ -28,7 +28,7 @@ from horatio.conversas.conversas import (
     obter_conversa,
 )
 from horatio.conversas.sinais import dar_nota
-from horatio.fila.fila import enfileirar_mensagem
+from horatio.fila.fila import FilaCheia, enfileirar_mensagem
 from horatio.guardrails.mascaramento import mascarar
 
 router = APIRouter(dependencies=[Depends(exigir_sessao)])
@@ -73,7 +73,8 @@ def conversa_do_cliente(conn: psycopg.Connection, conversa_id: str, usuario_id: 
 
 @router.post("/conversas", status_code=201)
 def criar(conn: Conexao, usuario_id: UsuarioId, corpo: NovaConversa | None = None) -> dict:
-    return {"id": criar_conversa(conn, usuario_id, corpo.titulo if corpo else None)}
+    titulo = mascarar(corpo.titulo) if corpo and corpo.titulo else None
+    return {"id": criar_conversa(conn, usuario_id, titulo)}
 
 
 @router.get("/conversas")
@@ -92,7 +93,14 @@ def enviar(
 ) -> MensagemRecebida:
     conversa = conversa_do_cliente(conn, conversa_id, sessao.email)
     conteudo = mascarar(corpo.conteudo.strip())
-    enfileirada = enfileirar_mensagem(conn, conversa.id, corpo.message_id, conteudo, sessao)
+    try:
+        enfileirada = enfileirar_mensagem(conn, conversa.id, corpo.message_id, conteudo, sessao)
+    except FilaCheia:
+        raise HTTPException(
+            status_code=429,
+            detail="Você já tem várias perguntas esperando. Aguarde as respostas.",
+            headers={"Retry-After": "10"},
+        ) from None
     return MensagemRecebida(enfileirada=enfileirada, conteudo=conteudo)
 
 

@@ -23,6 +23,8 @@ app.add_typer(historico, name="historico")
 
 def _configurar_logs() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    # O INFO do httpx escreve a URL inteira, e a busca do Ariel leva a nota e o CT-e nela.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 def _gravar_em_arquivo(relatorio, saida: Path | None) -> None:
@@ -179,10 +181,13 @@ def api(host: str = "0.0.0.0", port: int = 8000) -> None:
 
     _configurar_logs()
     aplicacao = montar_api(config())
+    # Nunca o uvloop: fechar a conexão do LISTEN logo depois de abrir, como faz um navegador que sai
+    # da página, aborta o processo inteiro. Ver tests/integracao/test_quedas_do_stream.py.
+    laco = "asyncio"
     if host != "::":
-        uvicorn.run(aplicacao, host=host, port=port)
+        uvicorn.run(aplicacao, host=host, port=port, loop=laco)
         return
-    servidor = uvicorn.Server(uvicorn.Config(aplicacao, host=host, port=port))
+    servidor = uvicorn.Server(uvicorn.Config(aplicacao, host=host, port=port, loop=laco))
     sock = _socket_ipv6_e_ipv4(port)
     logging.getLogger(__name__).info("api escutando em [::]:%d, IPv6 e IPv4", port)
     servidor.run(sockets=[sock])

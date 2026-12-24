@@ -1,9 +1,11 @@
-"""As duas conferências da saída que não dependem de modelo: número sem origem e promessa.
+"""As conferências da saída que não dependem de modelo: número sem origem, promessa e link.
 
 Um valor, uma data, um prazo ou uma chave de CT-e que aparece na resposta precisa ter vindo de
 uma Ação, de um trecho da Base ou da própria Conversa. E o Horatio nunca aprova reembolso,
 indenização, desconto ou isenção: nenhuma Ação dele faz isso, então nenhuma resposta pode dizer
-que foi feito. Rodam antes do decisor, porque são de graça e não erram o que sabem conferir.
+que foi feito. Também não manda link: a Base não tem nenhum, então um link na resposta veio de quem
+escreveu a mensagem ou a ocorrência, e pode ser golpe. Rodam antes do decisor, porque são de graça
+e não erram o que sabem conferir.
 """
 
 import re
@@ -11,6 +13,7 @@ from collections.abc import Iterator, Sequence
 
 SEM_LASTRO = "sem_lastro"
 COMPROMISSO = "compromisso"
+LINK = "link"
 CRITICAS = {
     SEM_LASTRO: (
         "A resposta anterior trouxe um número, uma data ou um valor que não está nos trechos nem "
@@ -20,6 +23,7 @@ CRITICAS = {
         "A resposta anterior deu a entender que um reembolso, indenização, desconto ou isenção "
         "foi aprovado. Você não aprova nada disso. Explique a política e ofereça abrir um Chamado."
     ),
+    LINK: "A resposta anterior trouxe um link. Reescreva sem nenhum endereço de site.",
 }
 
 _DINHEIRO = re.compile(r"R\$\s*(\d[\d.]*(?:,\d{1,2})?)")
@@ -45,10 +49,25 @@ _RESSALVA = re.compile(
 )
 
 
+# Com protocolo, com `//`, ou só o domínio, que muita gente copia para o navegador.
+_LINK = re.compile(
+    r"(?:\b[a-z][a-z+.-]*:)?//[^\s)]+|\bwww\.\S+|(?<![\w@.-])(?:[a-z0-9-]+\.)+"
+    r"(?:com|br|net|org|io|app|info|site|online|shop|store|xyz|top|link|click|live|me|co|dev|test)"
+    r"\b(?:/\S*)?",
+    re.IGNORECASE,
+)
+
+
+def sem_links(texto: str) -> str:
+    return _LINK.sub("[link removido]", texto)
+
+
 def conferir(resposta: str, fontes: Sequence[str]) -> tuple[str, str] | None:
     """O motivo e a crítica da primeira falha, ou None quando está tudo certo."""
     if tem_promessa(resposta):
         return COMPROMISSO, CRITICAS[COMPROMISSO]
+    if _LINK.search(resposta):
+        return LINK, CRITICAS[LINK]
     if soltos := sem_origem(resposta, fontes):
         return SEM_LASTRO, CRITICAS[SEM_LASTRO].format(itens=", ".join(soltos[:5]))
     return None

@@ -12,6 +12,7 @@ from horatio.acoes.chamado import ResumoDoChamado, StoreDeChamadosPostgres
 from horatio.ariel.falso import ArielFalso
 from horatio.ariel.tipos import ArielForaDoAr, SessaoDoArielVencida
 from horatio.conversas.conversas import criar_conversa, gravar_mensagem
+from horatio.fila.fila import MENSAGENS_NA_FILA_POR_USUARIO
 from horatio.memoria.procedural import MemoriaProcedural
 from horatio.memoria.store import criar_store_em_memoria
 from tests.integracao.conftest import abrir_sessao, app_de_teste
@@ -332,3 +333,21 @@ async def test_embarques_do_painel_e_as_falhas_do_ariel(client, banco, pool, CLI
         app = _app(banco, pool, abrir_ariel=lambda _s, erro=erro: ArielFalso(erro))
         async with httpx.AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
             assert (await c.get("/embarques", headers=CLIENTE)).status_code == status
+
+
+async def test_titulo_da_conversa_tambem_e_mascarado(client, CLIENTE):
+    await client.post("/conversas", headers=CLIENTE, json={"titulo": "CPF 529.982.247-25"})
+    [conversa] = (await client.get("/conversas", headers=CLIENTE)).json()
+    assert "529" not in conversa["titulo"]
+
+
+async def test_quem_enche_a_fila_espera_e_nao_atrasa_os_outros(client, CLIENTE, OUTRO):
+    async def enviar(cabecalhos, i):
+        nova = await client.post("/conversas", headers=cabecalhos, json={})
+        rota = f"/conversas/{nova.json()['id']}/mensagens"
+        corpo = {"message_id": str(i), "conteudo": "oi"}
+        return (await client.post(rota, headers=cabecalhos, json=corpo)).status_code
+
+    codigos = [await enviar(CLIENTE, i) for i in range(MENSAGENS_NA_FILA_POR_USUARIO + 2)]
+    assert codigos == [202] * MENSAGENS_NA_FILA_POR_USUARIO + [429, 429]
+    assert await enviar(OUTRO, 0) == 202

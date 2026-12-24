@@ -95,13 +95,13 @@ const ultimo = (valor: string | null): string | null => valor?.split(",").at(-1)
 const TAMANHO_MAXIMO_DO_IP = 64;
 
 /**
- * O IP do navegador. Primeiro o `X-Real-IP`, que o proxy põe. Senão, o ÚLTIMO
- * item do `X-Forwarded-For`, que é o que a borda acrescentou. Nunca o primeiro: esse vem
- * de quem fez a requisição, pode ser inventado à vontade, e furaria o limite de tentativas
- * por IP da api.
+ * O IP do navegador: o ÚLTIMO item do `X-Forwarded-For`, que é o que o proxy acrescentou. Nunca o
+ * primeiro: esse vem de quem fez a requisição, pode ser inventado à vontade, e furaria o limite de
+ * tentativas por IP da api. Se o proxy informa o IP em outro cabeçalho, e sobrescreve o que vier de
+ * fora, diga qual em `CABECALHO_DO_IP`.
  */
 export function ipDoCliente(request: NextRequest): string | null {
-  const ip = ultimo(request.headers.get("x-real-ip")) ?? ultimo(request.headers.get("x-forwarded-for"));
+  const ip = ultimo(request.headers.get(process.env.CABECALHO_DO_IP?.trim() || "x-forwarded-for"));
   return ip ? ip.slice(0, TAMANHO_MAXIMO_DO_IP) : null;
 }
 

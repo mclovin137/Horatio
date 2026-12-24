@@ -24,11 +24,15 @@ export function TextoMarkdown({ texto, escrevendo = false }: { texto: string; es
       <ReactMarkdown
         remarkPlugins={PLUGINS}
         components={{
+          // Um link aqui pode ter vindo de uma ocorrência ou de quem escreveu, na voz do Horatio:
+          // aparece o endereço inteiro, sem virar clique.
           a: ({ href, children }) => (
-            <a href={href} target="_blank" rel="noopener noreferrer">
+            <span>
               {children}
-            </a>
+              {children !== href && ` (${href})`}
+            </span>
           ),
+          img: ({ alt }) => <span>{alt}</span>,
         }}
       >
         {texto}

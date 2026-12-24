@@ -12,6 +12,8 @@ Tudo vem do `.env`; os valores e o motivo de cada um estão em `.env.example`. O
 
 Trocar `CHAVE_DAS_SESSOES` derruba o acesso ao Ariel de quem está logado; basta entrar de novo.
 
+O Ariel aceita 10 logins por minuto por endereço, e para ele todos chegam do endereço do Horatio. O Horatio limita cada IP a 5 por minuto, mas duas pessoas ainda enchem a cota juntas. Com muitos usuários, aumente o limite do Ariel para o endereço do Horatio.
+
 ## Rotinas
 
 | Quando | Comando |
@@ -47,4 +49,4 @@ Por padrão vão só tempos, tokens e decisões. `LANGFUSE_CONTEUDO=true` manda 
 
 ## Num servidor
 
-O compose da raiz é para desenvolvimento: a senha do banco é fixa e o Qdrant não tem chave. Num servidor, troque as duas, ponha HTTPS na frente do frontend e não exponha a API, o Postgres nem o Qdrant.
+O compose da raiz é para desenvolvimento: a senha do banco é fixa e o Qdrant não tem chave. Num servidor, troque as duas, ponha HTTPS na frente do frontend e não exponha a API, o Postgres nem o Qdrant. O proxy precisa acrescentar o IP do navegador ao `X-Forwarded-For`, ou informá-lo em outro cabeçalho (`CABECALHO_DO_IP`): é por ele que o limite de tentativas funciona.

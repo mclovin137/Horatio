@@ -20,6 +20,7 @@ O navegador só fala com este servidor. `app/api/` troca o cookie da sessão (`H
 |---|---|
 | `API_INTERNA` | Endereço da API. Obrigatória em produção |
 | `BFF_SEGREDO` | O mesmo valor da API |
+| `CABECALHO_DO_IP` | Onde o proxy informa o IP. Padrão: o último item do `X-Forwarded-For` |
 | `ORIGEM_PUBLICA` | A origem do site. Com ela, os cabeçalhos `X-Forwarded-*` não contam |
 
 Para desenvolver: `npm ci && npm run dev`, com a API em `http://localhost:8000`.
