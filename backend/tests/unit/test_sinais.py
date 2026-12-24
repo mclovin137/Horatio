@@ -8,7 +8,7 @@ from horatio.conversas.sinais import COLUNAS
 from horatio.grafo.executor import ExecutorDoGrafo
 from horatio.guardrails.saida import RESPOSTA_VAZIA
 from horatio.nucleo.falsos import JevFalso
-from tests.apoio import CHAMADO, Cenario, tool_call
+from tests.apoio import CHAMADO, Cenario
 from tests.unit.test_executor import job_de_mensagem
 
 
@@ -93,7 +93,7 @@ def test_detalhes_trazem_os_trechos_e_as_acoes_do_turno():
     assert da_duvida["chamadas"] == []
 
     cenario = Cenario(
-        gerador=[tool_call("rastrear_embarque", {"nota_fiscal": 1001}), "Está em trânsito."],
+        gerador=["Está em trânsito."],
         jev=JevFalso(choices={"intencao": "transacao"}),
     )
     executor = ExecutorDoGrafo(cenario.grafo, coletar_sinais=True)

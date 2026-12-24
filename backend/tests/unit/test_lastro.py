@@ -95,3 +95,18 @@ def test_link_nao_sai_na_resposta_nem_se_estiver_numa_fonte(link):
     motivo, _ = conferir(f"Reagende em {link}.", [link])
     assert motivo == LINK
     assert "mau.test" not in sem_links(f"Reagende em {link} hoje")
+
+
+@pytest.mark.parametrize(
+    ("resposta", "fonte", "passa"),
+    [
+        ("Peça até as 17:00.", "Pedidos feitos até as 14h", False),
+        ("Peça até as 14:00.", "Pedidos feitos até as 14h", True),
+        ("Peça até 14h30.", "Pedidos feitos até as 14:30", True),
+        ("Respondemos em 48h.", "em até 48 horas", True),
+        ("São 7 dias úteis.", "em até 7 dias corridos", False),
+        ("São 7 dias.", "em até 7 dias corridos", True),
+    ],
+)
+def test_horario_e_tipo_de_dia_tambem_precisam_de_fonte(resposta, fonte, passa):
+    assert (conferir(resposta, [fonte]) is None) is passa

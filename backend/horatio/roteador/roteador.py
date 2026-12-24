@@ -4,7 +4,7 @@ O Jev recebe a mensagem, a última resposta do chatbot (sem ela, "sim, pode faze
 intenção) e um resumo dos últimos episódios do Cliente (sem ele, "meu último problema
 continua" também não).
 
-O óbvio não gasta modelo: uma chave de CT-e e um pedido claro por uma pessoa são reconhecidos por
+O óbvio não gasta modelo: ver `pedido_obvio.py`. Um pedido claro por uma pessoa também sai por
 regra, antes do decisor.
 """
 
@@ -15,6 +15,7 @@ from typing import Any, Literal, cast, get_args
 
 from horatio.nucleo.jev import ClienteJev, RespostaChoice, RespostasJev
 from horatio.regras import PerguntaDeEscolha, Regras, carregar_regras
+from horatio.roteador.pedido_obvio import acao_obvia, pede_cotacao
 
 Intencao = Literal["duvida", "transacao", "quer_humano"]
 INTENCOES: tuple[Intencao, ...] = get_args(Intencao)
@@ -41,7 +42,6 @@ def resumir_episodios(episodios: Sequence[Mapping[str, Any]], *, limite: int = 3
     return "\n".join(linhas) or "sem Conversas anteriores"
 
 
-_CHAVE_DO_CTE = re.compile(r"(?<!\d)\d{44}(?!\d)")
 _PEDE_PESSOA = re.compile(
     r"\b(?:quero|queria|preciso|posso|gostaria de|me passa|me passe|chama|chame)\b[^.!?]{0,30}"
     r"\b(?:atendente|humano|pessoa de verdade|algu[ée]m de verdade)\b",
@@ -52,7 +52,7 @@ _PEDE_PESSOA = re.compile(
 def intencao_obvia(mensagem: str) -> Intencao | None:
     if _PEDE_PESSOA.search(mensagem):
         return "quer_humano"
-    return "transacao" if _CHAVE_DO_CTE.search(mensagem) else None
+    return "transacao" if acao_obvia(mensagem) or pede_cotacao(mensagem) else None
 
 
 def rotear(

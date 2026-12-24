@@ -11,6 +11,7 @@ estado e devolve só o que muda; modelos, retriever e stores chegam pelo constru
 """
 
 import logging
+import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -77,6 +78,7 @@ from horatio.nucleo.modelos import FabricaDeModelos
 from horatio.observabilidade.langfuse import Observabilidade
 from horatio.prompts import Prompt, carregar_prompt
 from horatio.rag.busca import Retriever, formatar_chunks
+from horatio.roteador.pedido_obvio import acao_obvia
 from horatio.roteador.roteador import REGRAS as REGRAS_DO_ROTEADOR
 from horatio.roteador.roteador import rotear
 
@@ -230,7 +232,8 @@ class NosDoGrafo:
         self, estado: EstadoDaConversa
     ) -> Command[Literal["agente", "guardrail_saida", "escalar"]]:
         """Um passo do loop: ou o modelo pede Ações, ou as Ações pedidas rodam. Depois de
-        `MAXIMO_DE_PASSOS` pedidos no turno, ele precisa responder com o que já tem."""
+        `MAXIMO_DE_PASSOS` pedidos no turno, ele precisa responder com o que já tem. Quando a
+        mensagem já traz o embarque, a primeira Ação sai do código, sem gastar o modelo."""
         ultima = estado["messages"][-1]
         if isinstance(ultima, AIMessage) and ultima.tool_calls:
             return self._executar_acoes(estado, ultima.tool_calls)
@@ -241,6 +244,11 @@ class NosDoGrafo:
             isinstance(m, AIMessage) and bool(m.tool_calls)
             for m in mensagens_do_turno(estado["messages"])
         )
+        if not pedidos and (obvia := acao_obvia(texto_da_ultima_do_cliente(estado["messages"]))):
+            nome, args = obvia
+            chamada = {"name": nome, "args": args, "id": f"obvia-{uuid.uuid4().hex}"}
+            pedido = AIMessage(content="", tool_calls=[chamada])
+            return Command(goto="agente", update={"messages": [pedido]})
         modelo = gerador if pedidos >= MAXIMO_DE_PASSOS else gerador.bind_tools(self._tools(estado))
         resposta = modelo.invoke(
             [self._prompt_de_sistema(prompt, estado), *estado["messages"]],

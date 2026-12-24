@@ -91,7 +91,8 @@ def test_caminho_quer_humano_abre_chamado_direto_sem_chamar_o_gerador():
 
 
 def test_rastrear_por_nota_usa_a_sessao_do_usuario():
-    cenario = de_transacao(RASTREAR, "Está em trânsito.")
+    # A primeira Ação sai do código: o modelo só escreve a resposta.
+    cenario = de_transacao("Está em trânsito.")
 
     estado = cenario.turno("onde está a nota 1001?")
 
@@ -203,7 +204,7 @@ def test_chamado_abre_mesmo_com_o_ariel_fora_do_ar():
 def test_modelo_que_nao_para_de_pedir_acoes_e_interrompido():
     pedidos = [
         tool_call("rastrear_embarque", {"nota_fiscal": 1001}, id=f"c{i}")
-        for i in range(MAXIMO_DE_PASSOS)
+        for i in range(MAXIMO_DE_PASSOS - 1)  # mais o que sai do código
     ]
     cenario = de_transacao(*pedidos, "Está em trânsito.")
 
