@@ -9,6 +9,7 @@ on:
     paths:
       - "backend/horatio/rag/**"
       - "backend/horatio/evals/**"
+      - "backend/uv.lock"
       - ".github/workflows/avaliacao-busca.yml"
 
 permissions:
