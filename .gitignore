@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+# Node
+node_modules/
+.next/
+out/
+# Ambiente
+.env
+.env.local
+# Modelos e caches
+.cache/
+fastembed_cache/
+# SO e IDE
+.DS_Store
+.idea/
+.vscode/
+# Brainstorm visual
+.superpowers/
+# Material do workshop e ferramentas de autoria: ficam fora deste repositório
+docs/workshop/
+docs/superpowers/
+.impeccable/
+
+# Casos exportados da central: texto de conversas reais não entra no repositório
+coletados/
+
+# Modelos treinados
+*.gguf

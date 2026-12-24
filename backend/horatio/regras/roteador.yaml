@@ -1,0 +1,37 @@
+# Roteador
+#
+# Depois do Guardrail de entrada, o Jev escolhe uma única intenção para a mensagem do
+# Cliente, e a intenção decide o caminho do grafo:
+#   duvida       busca na Base de Conhecimento e responde, sem executar nenhuma Ação.
+#   transacao    o agente conversa e pode executar as Ações: rastrear, cotar e abrir Chamado.
+#   quer_humano  abre um Chamado na hora, sem passar pelo modelo.
+#
+# O Jev recebe, além da mensagem, a última resposta do chatbot (para entender respostas
+# curtas como "sim, quero") e um resumo das Conversas anteriores do Cliente (para entender
+# frases como "meu último problema continua"). Ele devolve a escolha e a probabilidade de
+# cada opção; as probabilidades vão para o trace no Langfuse, e mensagens que ficaram na
+# fronteira entre duas intenções são os melhores exemplos para melhorar este texto.
+
+nome: roteador
+versao: 1
+
+regras:
+  intencao:
+    pergunta: >-
+      Qual é a intenção da mensagem do Cliente no atendimento de fretes do Horatio? Considere a
+      última resposta do chatbot quando a mensagem for uma continuação, e o resumo das
+      Conversas anteriores quando ela se referir a algo do passado.
+    opcoes:
+      duvida: >-
+        Quer saber uma regra ou informação geral: como funciona a cotação, a coleta, os prazos, a
+        cubagem, a avaria, o atraso, a devolução, a nova entrega, os documentos ou a cobrança. Não
+        fala de um embarque específico nem pede que algo seja feito.
+      transacao: >-
+        Quer que algo seja verificado ou feito com os dados dele: saber onde está uma carga,
+        rastrear por CT-e ou nota fiscal, listar embarques, cotar um frete ou relatar problema num
+        embarque específico. Inclui responder uma pergunta que o chatbot acabou de fazer, como
+        informar um número ou concordar em abrir um Chamado.
+      quer_humano: >-
+        Pede explicitamente para falar com uma pessoa, um atendente ou um humano, ou mostra
+        que não quer mais conversar com o chatbot ("quero alguém de verdade", irritação com
+        respostas automáticas).

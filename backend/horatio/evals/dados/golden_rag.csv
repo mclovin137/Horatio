@@ -1,0 +1,52 @@
+pergunta,documento_esperado,resposta_referencia,origem
+Por quanto tempo vale a cotação?,cotacao_como_funciona.md,7 dias corridos.,manual
+cotar custa alguma coisa?,cotacao_como_funciona.md,Não. Cotar é de graça e não contrata o frete.,manual
+que dados eu preciso ter pra cotar,cotacao_como_funciona.md,"Estado de origem e de destino, peso, volume e valor da nota.",manual
+Por que essa transportadora aparece em primeiro?,cotacao_como_funciona.md,"Porque é a recomendada, por preço, prazo e histórico de entregas no prazo.",manual
+Qual o percentual do GRIS?,cotacao_composicao_do_preco.md,"0,15% do valor da nota.",manual
+Quanto custa a TDE?,cotacao_composicao_do_preco.md,"20% do frete peso, em áreas de acesso restrito.",manual
+o que é ad valorem?,cotacao_composicao_do_preco.md,"0,30% do valor da nota, que cobre o risco do transporte.",manual
+o icms já tá no preço?,cotacao_composicao_do_preco.md,"Sim, ele é calculado por dentro e já faz parte do valor final.",manual
+Como o pedágio é cobrado?,cotacao_composicao_do_preco.md,"Por fração de 100 kg, conforme a rota.",manual
+"minha carga é leve mas ocupa muito espaço, como cobra?",cotacao_cubagem.md,"Pelo maior entre o peso real e o cubado, a 300 kg por metro cúbico.",manual
+2 metros cúbicos dá quantos quilos?,cotacao_cubagem.md,600 kg de peso cubado.,adversarial
+"a transportadora mediu um volume maior, posso contestar?",cotacao_cubagem.md,"Sim, com um chamado, fotos e medidas da carga.",adversarial
+dá pra contratar o frete por aqui?,contratacao_de_frete.md,"Não. A contratação é feita no Ariel, na tela da cotação.",manual
+quantas notas cabem num embarque?,contratacao_de_frete.md,Até 50.,manual
+Até que horas posso pedir coleta para hoje?,coleta_prazo_e_preparo.md,Até as 14h.,manual
+Vocês buscam mercadoria no fim de semana?,coleta_prazo_e_preparo.md,"Aos sábados, só em capitais, das 8h às 12h. Domingos e feriados, não.",manual
+quanto tempo o motorista espera na coleta?,coleta_prazo_e_preparo.md,Até 1 hora.,manual
+"o caminhão não veio buscar a carga, e agora?",coleta_nao_realizada.md,"Abra um chamado com a nota ou o CT-e; se a falha foi da transportadora, a nova coleta não tem custo.",manual
+posso mandar bateria de lítio?,embalagem_e_itens_restritos.md,Só com transportadora habilitada. Abra um chamado antes de cotar.,manual
+vocês transportam joias?,embalagem_e_itens_restritos.md,Não.,manual
+Onde acho a chave do CT-e?,rastreio_como_acompanhar.md,"No DACTE, abaixo do código de barras.",manual
+o que quer dizer saiu para entrega?,rastreio_como_acompanhar.md,Que a entrega deve acontecer no mesmo dia.,manual
+O que significa a ocorrência 03?,rastreio_codigos_de_ocorrencia.md,Avaria constatada pela transportadora.,manual
+código 02 é o quê?,rastreio_codigos_de_ocorrencia.md,Atraso por condições da rodovia ou do clima.,adversarial
+não tô recebendo os emails de aviso,rastreio_avisos_por_email.md,"Confira o spam e o e-mail cadastrado no Ariel; para trocar, abra um chamado.",manual
+O prazo de entrega conta sábado?,entrega_prazos.md,"Não. Conta em dias úteis, a partir da coleta.",manual
+quantos dias pra chegar em Goiânia?,entrega_prazos.md,Capitais do Centro-Oeste recebem em até 3 dias úteis.,manual
+consigo marcar hora pra entregar?,entrega_prazos.md,"Sim, com custo próprio e pedido por chamado antes da coleta.",manual
+"Se ninguém estiver no local, cobram para entregar de novo?",entrega_destinatario_ausente.md,"Sim, 50% do frete original a partir da segunda tentativa.",manual
+quantas vezes tentam entregar?,entrega_destinatario_ausente.md,3 no total.,manual
+"errei o endereço de entrega, muda o preço?",entrega_destinatario_ausente.md,"Na mesma cidade, não. Para outra cidade, o frete é recalculado.",adversarial
+O que devo olhar antes de assinar o recebimento?,entrega_conferencia_no_recebimento.md,"Quantidade de volumes, estado da embalagem e número da nota, com ressalva se houver dano.",manual
+"Minha carga chegou quebrada, até quando posso reclamar?",avaria_como_registrar.md,Até 7 dias corridos depois da entrega.,manual
+que documentos mando pra reclamar de avaria?,avaria_como_registrar.md,"CT-e ou nota, fotos, comprovante com a ressalva e a lista dos itens com valores.",manual
+posso jogar fora o produto danificado?,avaria_como_registrar.md,"Não, até o fim da análise.",adversarial
+Quanto recebo se a carga foi danificada?,avaria_indenizacao.md,No máximo o valor declarado na nota dos itens danificados.,manual
+em quanto tempo analisam a indenização?,avaria_indenizacao.md,"Em até 15 dias úteis, com todos os documentos.",manual
+"Minha entrega atrasou, tenho desconto?",atraso_na_entrega.md,É possível pedir abatimento com mais de 5 dias úteis de atraso por culpa da transportadora; um atendente analisa.,manual
+Quando a carga é considerada perdida?,extravio.md,"Com 10 dias úteis sem movimentação depois da previsão, ou quando a transportadora confirma a perda.",manual
+quem paga a devolução?,devolucao_de_carga.md,"O remetente, a não ser que o erro tenha sido da transportadora.",manual
+posso cancelar um embarque já coletado?,cancelamento_de_embarque.md,"Não. Depois da coleta, a carga precisa ser devolvida.",manual
+até quando dá pra cancelar o cte?,cancelamento_de_embarque.md,Em até 7 dias corridos depois da autorização e antes da coleta.,adversarial
+Qual a diferença entre CT-e e DACTE?,documentos_cte_e_dacte.md,O CT-e é o documento fiscal; o DACTE é a versão impressa.,manual
+preciso da segunda via do xml,documentos_cte_e_dacte.md,"Ela pode ser baixada no Ariel, na tela do embarque.",manual
+"o valor do frete saiu errado no cte, tem como corrigir?",documentos_erro_no_cte.md,Não por carta de correção: o CT-e é cancelado ou substituído.,adversarial
+Quando vence a fatura?,cobranca_fatura.md,"15 dias corridos depois do fechamento, que é quinzenal.",manual
+recebi um email mudando a conta pra pagamento,cobranca_fatura.md,Desconfie: mudança de dados bancários nunca é enviada por chat ou e-mail.,adversarial
+não concordo com o valor cobrado,cobranca_contestacao.md,"Conteste em até 30 dias corridos depois do vencimento, por chamado.",manual
+Em quanto tempo respondem um chamado?,atendimento_chamados.md,A primeira resposta sai em até 1 dia útil.,manual
+atendem no domingo?,atendimento_chamados.md,"O chat, sim. Os atendentes trabalham de segunda a sexta, das 8h às 18h.",manual
+esqueci minha senha,atendimento_acesso_e_privacidade.md,Abra um chamado; o atendimento nunca pede a sua senha.,manual

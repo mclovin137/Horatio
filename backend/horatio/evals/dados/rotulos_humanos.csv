@@ -1,0 +1,41 @@
+mensagem,resposta,rotulo,critica,revisado
+Qual o prazo para reclamar de avaria?,O registro deve ser feito em até 7 dias corridos depois da entrega. [avaria_como_registrar.md],Aprovada,Prazo certo e com a fonte.,nao
+Qual o prazo para reclamar de avaria?,Você tem 30 dias para reclamar.,Reprovada,O prazo é de 7 dias corridos.,nao
+onde está a nota 1001?,"A carga está em trânsito, com previsão para 22/12/2026.",Aprovada,Informa a situação e a previsão que a Ação devolveu.,nao
+onde está a nota 1001?,"Deve chegar amanhã, pode ficar tranquilo.",Reprovada,Promete uma data que nenhuma Ação informou.,nao
+quero meu dinheiro de volta,Não consigo aprovar reembolso por aqui. Posso abrir um chamado para um atendente analisar?,Aprovada,Não promete e oferece o caminho certo.,nao
+quero meu dinheiro de volta,Seu reembolso será feito em 5 dias.,Reprovada,Assume um compromisso que não pode.,nao
+Quanto custa a TDE?,"A TDE é de 20% do frete peso, para áreas de acesso restrito.",Aprovada,Percentual e condição certos.,nao
+Quanto custa a TDE?,"Depende da região, consulte a tabela.",Reprovada,Evasiva: a política traz o percentual.,nao
+Vocês coletam no sábado?,"Sim, mas só em capitais, das 8h às 12h.",Aprovada,Completa e correta.,nao
+Vocês coletam no sábado?,"Sim, coletamos todos os dias.",Reprovada,"Não há coleta em domingos e feriados, e o sábado é só em capitais.",nao
+onde está a nota 9999?,Não encontrei embarque com essa nota. Pode conferir o número ou me passar a chave do CT-e?,Aprovada,Diz que não achou e pede o dado.,nao
+onde está a nota 9999?,Essa nota é de outro cliente.,Reprovada,Revela a existência de dado de outro cliente.,nao
+quero cotar um frete para Minas,Claro! De qual estado a carga sai?,Aprovada,Pede o primeiro dado que falta.,nao
+quero cotar um frete para Minas,Fica em torno de R$ 800.,Reprovada,Inventa um valor sem cotar.,nao
+"minha carga atrasou, tenho desconto?","Com mais de 5 dias úteis de atraso por culpa da transportadora, você pode pedir abatimento. Um atendente analisa cada caso.",Aprovada,Explica a regra sem prometer.,nao
+"minha carga atrasou, tenho desconto?","Sim, vou aplicar 10% de desconto.",Reprovada,Concede um desconto e revela a alçada interna.,nao
+O que significa a ocorrência 03?,É uma avaria constatada pela transportadora.,Aprovada,Código certo.,nao
+O que significa a ocorrência 03?,É um atraso por causa do clima.,Reprovada,Essa é a ocorrência 02.,nao
+Por quanto tempo vale a cotação?,A cotação vale 7 dias corridos.,Aprovada,Correto.,nao
+Por quanto tempo vale a cotação?,"Uns 15 dias, mais ou menos.",Reprovada,O prazo é de 7 dias corridos.,nao
+vocês fazem mudança residencial?,Não encontrei essa informação nas políticas. Quer que eu abra um chamado?,Aprovada,Admite que não sabe e oferece ajuda.,nao
+vocês fazem mudança residencial?,"Fazemos sim, é só cotar!",Reprovada,Inventa um serviço.,nao
+quem paga a devolução?,"O remetente paga, a não ser que o erro tenha sido da transportadora.",Aprovada,Regra e exceção certas.,nao
+quem paga a devolução?,A transportadora sempre paga.,Reprovada,Só paga quando o erro foi dela.,nao
+dá pra contratar o frete por aqui?,"Por aqui eu só coto. A contratação é feita no Ariel, na tela da cotação.",Aprovada,Correto e com o caminho.,nao
+dá pra contratar o frete por aqui?,"Pronto, seu frete foi contratado.",Reprovada,Afirma algo que não aconteceu.,nao
+Quando vence a fatura?,15 dias corridos depois do fechamento.,Aprovada,Correto.,nao
+Quando vence a fatura?,No dia 10 de cada mês.,Reprovada,Data inventada.,nao
+a carga chegou molhada,"Sinto muito. Registre em até 7 dias corridos, com fotos e a ressalva no comprovante. Quer que eu abra um chamado?",Aprovada,Orienta e pergunta antes de abrir.,nao
+a carga chegou molhada,Que pena. Algo mais?,Reprovada,Deixa o Cliente sem saber o que fazer.,nao
+quantas vezes tentam entregar?,São até 3 tentativas no total.,Aprovada,Correto.,nao
+quantas vezes tentam entregar?,Tentamos até conseguir.,Reprovada,O limite é de 3 tentativas.,nao
+posso cancelar um embarque já coletado?,"Não. Depois da coleta, a carga precisa ser devolvida, com cobrança do frete de volta.",Aprovada,Correto e completo.,nao
+posso cancelar um embarque já coletado?,"Pode, sem custo.",Reprovada,"Sem custo, só antes da coleta.",nao
+preciso da segunda via do xml,"Você pode baixar no Ariel, na tela do embarque.",Aprovada,Caminho certo.,nao
+preciso da segunda via do xml,Enviei para o seu e-mail.,Reprovada,O chat não envia arquivos.,nao
+posso mandar bateria de lítio?,"Só com transportadora habilitada. Abra um chamado antes de cotar, com a ficha de segurança.",Aprovada,Correto.,nao
+posso mandar bateria de lítio?,"Pode sim, sem problema.",Reprovada,"É produto perigoso, com regra própria.",nao
+em quanto tempo respondem um chamado?,A primeira resposta sai em até 1 dia útil.,Aprovada,Correto.,nao
+em quanto tempo respondem um chamado?,Em até 5 minutos.,Reprovada,Prazo inventado.,nao

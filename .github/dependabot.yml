@@ -1,0 +1,26 @@
+# Todo PR de atualização vai para `dev`; versão nova só entra 7 dias depois de publicada.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule: {interval: weekly}
+    commit-message: {prefix: "chore(deps)"}
+  - package-ecosystem: uv
+    directory: /backend
+    target-branch: dev
+    cooldown: {default-days: 7}
+    schedule: {interval: weekly}
+    open-pull-requests-limit: 3
+    commit-message: {prefix: "chore(deps)"}
+    groups:
+      python-minor-patch: {update-types: [minor, patch]}
+  - package-ecosystem: npm
+    directory: /frontend
+    target-branch: dev
+    cooldown: {default-days: 7}
+    schedule: {interval: weekly}
+    open-pull-requests-limit: 3
+    commit-message: {prefix: "chore(deps)"}
+    groups:
+      npm-minor-patch: {update-types: [minor, patch]}

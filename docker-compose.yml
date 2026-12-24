@@ -1,0 +1,95 @@
+# Sobe tudo: `docker compose up --build`. Só a infra: `docker compose up -d postgres qdrant`.
+# Demonstração, sem modelo nem Ariel: `MODELOS_FALSOS=true docker compose up --build`.
+# Feito para o desenvolvimento: a senha do Postgres é fixa e o Qdrant não tem chave, por isso as
+# portas só abrem no 127.0.0.1. Não suba este arquivo como está num servidor.
+
+x-backend: &backend
+  build: ./backend
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: postgresql://horatio:horatio@postgres:5432/horatio
+    QDRANT_URL: http://qdrant:6333
+    MODELOS_FALSOS: ${MODELOS_FALSOS:-false}
+    # O endereço do .env é o da sua máquina; de dentro do contêiner ela tem outro nome.
+    ARIEL_URL: ${ARIEL_URL_DO_COMPOSE:-http://host.docker.internal:8080}
+    OLLAMA_URL: ${OLLAMA_URL_DO_COMPOSE:-http://host.docker.internal:11434}
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+    qdrant:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: horatio
+      POSTGRES_PASSWORD: horatio
+      POSTGRES_DB: horatio
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5440}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U horatio -d horatio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:v1.19.1
+    ports:
+      - "127.0.0.1:6333:6333"
+      - "127.0.0.1:6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # A api e o worker usam a mesma imagem; só o comando muda (ADR 0004).
+  api:
+    <<: *backend
+    command: horatio api
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  worker:
+    <<: *backend
+    command: horatio worker
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      API_INTERNA: http://api:8000
+      # O mesmo segredo da api, lido do .env da raiz; vazio nas duas pontas também funciona.
+      BFF_SEGREDO: ${BFF_SEGREDO:-}
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  qdrant_data:

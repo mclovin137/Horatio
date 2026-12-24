@@ -1,0 +1,5 @@
+# ollama create horatio -f Modelfile
+# Troque pelo nome do arquivo .gguf que o treino gerou.
+FROM ./horatio.gguf
+PARAMETER num_ctx 8192
+PARAMETER temperature 0.2
