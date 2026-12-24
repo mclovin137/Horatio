@@ -376,11 +376,11 @@ def rodar(
         try:
             resultados.append(executor.executar(cenario))
         except Exception as erro:
-            # Com um modelo local a rodada leva horas: um cenário que quebra não pode levar o resto.
-            console.print(
-                f"[red]{cenario.id}: {type(erro).__name__}: {str(erro)[:200]}", markup=True
-            )
-            quebrados.append(caso_com_erro(cenario, erro))
+            # Com um modelo local a rodada leva horas: um cenário que quebra não leva o resto junto.
+            falha = f"{type(erro).__name__}: {str(erro)[:300]}"
+            console.print(f"{cenario.id}: {falha}", style="red", markup=False)
+            sorteado = Sorteado(cenario.id, cenario.mensagem, grupo_do_cenario(cenario), cenario)
+            quebrados.append(caso_com_erro(sorteado, falha, 0))
 
     tabela = Table(title=f"Eval do agente ({len(resultados)} cenários)")
     for coluna in ("Id", "Intenção", "Ação", "Desfecho", "Juiz", "Crítica"):
