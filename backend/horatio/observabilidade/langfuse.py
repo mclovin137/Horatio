@@ -32,7 +32,7 @@ CHAVES_VISIVEIS = frozenset(
 
 # Um nome do sistema, como `fora_de_escopo` ou `qwen2.5:7b`. O modelo também escreve em chaves com
 # estes nomes (o `motivo` de um chamado), e aí o valor é uma frase.
-_NOME = re.compile(r"[A-Za-z0-9_.:/-]{1,60}")
+_NOME = re.compile(r"(?=[^\d]*[A-Za-z])(?!.*\d{5})[A-Za-z0-9_.:/-]{1,60}")
 
 
 def ocultar_textos(*, data: Any, **_: Any) -> Any:

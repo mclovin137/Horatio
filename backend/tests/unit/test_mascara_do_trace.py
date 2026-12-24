@@ -37,6 +37,7 @@ def test_por_padrao_o_conteudo_nao_vai():
 def test_frase_em_chave_visivel_tambem_e_ocultada():
     chamada = {"tool_calls": [{"name": "abrir_chamado", "args": {"motivo": "a Acme sumiu"}}]}
     assert "Acme" not in str(ocultar_textos(data=chamada))
+    assert ocultar_textos(data={"motivo": "62999991234"}) == {"motivo": OCULTO}
     assert ocultar_textos(data={"motivo": "fora_de_escopo"}) == {"motivo": "fora_de_escopo"}
     assert ocultar_textos(data={"ls_model_name": "qwen2.5:7b"}) == {"ls_model_name": "qwen2.5:7b"}
 

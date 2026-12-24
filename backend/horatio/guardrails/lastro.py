@@ -49,7 +49,13 @@ _RESSALVA = re.compile(
 )
 
 
-_LINK = re.compile(r"\b(?:https?|ftp)://\S*|\bwww\.\S+", re.IGNORECASE)
+# Com protocolo, com `//`, ou só o domínio, que muita gente copia para o navegador.
+_LINK = re.compile(
+    r"(?:\b[a-z][a-z+.-]*:)?//[^\s)]+|\bwww\.\S+|(?<![\w@.-])(?:[a-z0-9-]+\.)+"
+    r"(?:com|br|net|org|io|app|info|site|online|shop|store|xyz|top|link|click|live|me|co|dev|test)"
+    r"\b(?:/\S*)?",
+    re.IGNORECASE,
+)
 
 
 def sem_links(texto: str) -> str:
