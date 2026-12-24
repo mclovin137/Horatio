@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-Provedor = Literal["ollama", "openai", "groq"]
+Provedor = Literal["ollama", "openai", "groq", "iris"]
 
 
 class Config(BaseSettings):
@@ -34,6 +34,10 @@ class Config(BaseSettings):
     provedor_trabalhador: Provedor = "ollama"
     modelo_trabalhador: str = "qwen2.5:7b"
     ollama_url: str = "http://localhost:11434"
+    # Íris, o gateway de IA: em `modelo_*` vai o perfil dela (suporte, decisao), não um modelo.
+    # Com ela, as chaves dos provedores ficam só na Íris (ver docs/adr/0021).
+    iris_url: str = "http://localhost:8088"
+    iris_chave: str | None = None
     # O padrão do Ollama corta o começo do prompt, onde ficam as regras, sem avisar.
     ollama_contexto: int = Field(default=8192, ge=4096)
     # Quem decide Guardrails e Roteador: o trabalhador (`llm`) ou o Jev, da TypeSafe.

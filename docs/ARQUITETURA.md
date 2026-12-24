@@ -82,4 +82,4 @@ Só `composicao.py` e a CLI conhecem o grafo; um teste garante.
 
 ## Decisões
 
-Em [adr](adr). As que definem este projeto: [0016](adr/0016-base-vitarumo-qdrant-nextjs.md) base e desvios do caderno, [0017](adr/0017-login-e-sessao-do-ariel.md) login, [0018](adr/0018-modelos-locais-por-padrao.md) modelos locais, [0019](adr/0019-comparacao-de-avaliacoes.md) comparação, [0020](adr/0020-chamados-no-horatio.md) chamados.
+Em [adr](adr). As que definem este projeto: [0016](adr/0016-base-vitarumo-qdrant-nextjs.md) base e desvios do caderno, [0017](adr/0017-login-e-sessao-do-ariel.md) login, [0018](adr/0018-modelos-locais-por-padrao.md) modelos locais, [0019](adr/0019-comparacao-de-avaliacoes.md) comparação, [0020](adr/0020-chamados-no-horatio.md) chamados, [0021](adr/0021-iris-como-provedor.md) Íris.

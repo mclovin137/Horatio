@@ -15,6 +15,7 @@ x-backend: &backend
     # O endereço do .env é o da sua máquina; de dentro do contêiner ela tem outro nome.
     ARIEL_URL: ${ARIEL_URL_DO_COMPOSE:-http://host.docker.internal:8080}
     OLLAMA_URL: ${OLLAMA_URL_DO_COMPOSE:-http://host.docker.internal:11434}
+    IRIS_URL: ${IRIS_URL_DO_COMPOSE:-http://host.docker.internal:8088}
   extra_hosts:
     - "host.docker.internal:host-gateway"
   restart: unless-stopped

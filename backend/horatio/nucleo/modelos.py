@@ -108,6 +108,19 @@ class FabricaDeModelos:
             from langchain_groq import ChatGroq
 
             return ChatGroq(model=modelo, api_key=self.config.groq_api_key, **opcoes)
+        if provedor == "iris":
+            from langchain_openai import ChatOpenAI
+
+            if not self.config.iris_chave:
+                raise ValueError("PROVEDOR_*=iris precisa de IRIS_CHAVE")
+            # A Íris já troca de modelo e conta o prazo; tentar de novo aqui dobraria a espera.
+            return ChatOpenAI(
+                model=modelo,
+                api_key=self.config.iris_chave,
+                base_url=f"{self.config.iris_url.rstrip('/')}/v1",
+                max_retries=0,
+                **opcoes,
+            )
         raise ValueError(f"Provedor desconhecido: {provedor}")
 
 
