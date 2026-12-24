@@ -13,6 +13,7 @@ MODELOS_FALSOS=true docker compose up -d --build
 MODELOS_FALSOS=true docker compose exec api horatio ingest
 ```
 
+
 Abra http://localhost:3000 e entre com `cliente@horatio.test` ou `operador@horatio.test`, senha `demonstracao`.
 
 ## Rodar de verdade
