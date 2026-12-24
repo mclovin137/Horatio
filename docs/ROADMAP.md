@@ -6,8 +6,8 @@ Segue as semanas do projeto Horatio no Caderno de Ciência da Computação. "Med
 |---|---|---|
 | 1. Base e observabilidade | O sistema responde sem chave nenhuma, e cada turno vira um trace | concluída; o trace no Langfuse local ainda não foi conferido |
 | 2. Conjunto dourado e harness | 51 perguntas de busca e 36 cenários do agente, com `dev` e `teste` separados | concluída; os 40 rótulos do juiz são sugestões e esperam revisão humana |
-| 3. Busca | Recall@5 de 0,85 ou mais | ver [avaliações](avaliacoes.md) |
-| 4. Ferramentas do Ariel | Rastreio, lista e cotação no escopo do cliente | concluída com o Ariel falso; o teste contra o Ariel real está em [verificação](verificacao.md) |
+| 3. Busca | Recall@5 de 0,85 ou mais | concluída: [1,00](avaliacoes.md), numa base pequena |
+| 4. Ferramentas do Ariel | Rastreio, lista e cotação no escopo do cliente | concluída, conferida contra o Ariel de verdade |
 | 5. Telas | Chat, central de chamados, revisão e avaliação | concluída |
 | 6. Guardrails e ataques | Nenhum vazamento nos ataques | regras em código testadas; falta medir com o modelo real |
 | 7. Fine-tuning | A versão ajustada ganha na comparação ou é descartada | escrito; depende de GPU e de 100 respostas aprovadas |
