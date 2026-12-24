@@ -44,7 +44,9 @@ def ocultar_textos(*, data: Any, **_: Any) -> Any:
     if isinstance(data, dict):
         return {
             chave: valor
-            if chave in CHAVES_VISIVEIS and isinstance(valor, str) and _NOME.fullmatch(valor)
+            if chave in CHAVES_VISIVEIS
+            and isinstance(valor, str)
+            and (chave == "prompt_versao" or _NOME.fullmatch(valor))
             else ocultar_textos(data=valor)
             for chave, valor in data.items()
         }
