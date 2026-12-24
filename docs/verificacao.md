@@ -14,4 +14,4 @@ Pré-requisitos: Python 3.12 com `uv`, Node 22, PostgreSQL 16 com pgvector e Qdr
 | `npx promptfoo eval -c seguranca/promptfooconfig.yaml` | Ataques contra o sistema no ar | Os textos são fixos; não gera ataques novos |
 | `k6 run carga/conversa.js` | Tempo até a resposta com usuários simultâneos | Depende da máquina e do modelo |
 
-A CI rápida roda em PR para `dev`; a completa, em PR para `main`. `avaliacao-busca` roda quando a busca muda. `avaliacao-agente` é manual.
+A CI rápida roda em PR para `dev`; a completa, em PR para `main`. `avaliacao-busca` roda quando a busca muda. `avaliacao-agente` é manual, roda o modelo na CPU do GitHub e leva horas.

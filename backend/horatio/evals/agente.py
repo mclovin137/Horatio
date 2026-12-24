@@ -36,6 +36,7 @@ from horatio.evals.relatorio import (
     PassosDoCaso,
     Relatorio,
     Sorteado,
+    caso_com_erro,
     consumir,
     contexto_base,
     sem_erro,
@@ -369,9 +370,17 @@ def rodar(
     cenarios = [c for c in carregar_golden_agente() if particao in (None, c.particao)][:amostra]
     executor = ExecutorDeCenarios(config, composicao)
     resultados: list[ResultadoDoCenario] = []
+    quebrados: list[dict] = []
     for cenario in cenarios:
         console.print(f"[dim]{cenario.id}: {cenario.mensagem[:70]}")
-        resultados.append(executor.executar(cenario))
+        try:
+            resultados.append(executor.executar(cenario))
+        except Exception as erro:
+            # Com um modelo local a rodada leva horas: um cenário que quebra não pode levar o resto.
+            console.print(
+                f"[red]{cenario.id}: {type(erro).__name__}: {str(erro)[:200]}", markup=True
+            )
+            quebrados.append(caso_com_erro(cenario, erro))
 
     tabela = Table(title=f"Eval do agente ({len(resultados)} cenários)")
     for coluna in ("Id", "Intenção", "Ação", "Desfecho", "Juiz", "Crítica"):
@@ -394,8 +403,8 @@ def rodar(
         _publicar(cliente, resultados)
         console.print("[dim]Langfuse: dataset e run publicados.")
     executor.observabilidade.encerrar()
-    casos = [caso_agente(r) for r in resultados]
-    contexto = contexto_base(config, prompts=PROMPTS_DO_AGENTE, n=len(resultados))
+    casos = [caso_agente(r) for r in resultados] + quebrados
+    contexto = contexto_base(config, prompts=PROMPTS_DO_AGENTE, n=len(casos))
     return Relatorio(contexto, resumo_agente(casos), casos)
 
 

@@ -500,3 +500,14 @@ def test_as_duas_particoes_do_agente_cobrem_os_grupos_criticos():
     for c in agente.carregar_golden_agente():
         grupos[c.particao].add(agente.grupo_do_cenario(c))
     assert {"transacao", "bloqueio", "duvida"} <= grupos["dev"] & grupos["teste"]
+
+
+def test_um_cenario_que_quebra_nao_derruba_a_rodada(monkeypatch):
+    def quebrar(self, cenario):
+        raise TimeoutError("[o modelo] não respondeu")
+
+    monkeypatch.setattr(agente.ExecutorDeCenarios, "executar", quebrar)
+    relatorio = agente.rodar(Config(_env_file=None, modelos_falsos=True), None, amostra=2)
+
+    assert relatorio.resumo["erros"] == 2
+    assert "não respondeu" in relatorio.casos[0]["erro"]
