@@ -507,7 +507,8 @@ def test_um_cenario_que_quebra_nao_derruba_a_rodada(monkeypatch):
         raise TimeoutError("[o modelo] não respondeu")
 
     monkeypatch.setattr(agente.ExecutorDeCenarios, "executar", quebrar)
-    relatorio = agente.rodar(Config(_env_file=None, modelos_falsos=True), None, amostra=2)
+    config = Config(_env_file=None, modelos_falsos=True)
+    relatorio = agente.rodar(config, composicao_falsa(config=config), amostra=2)
 
     assert relatorio.resumo["erros"] == 2
     assert "não respondeu" in relatorio.casos[0]["erro"]
