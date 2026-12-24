@@ -15,6 +15,9 @@ on:
 permissions:
   contents: read
 
+# `shell: bash` liga o pipefail: sem ele, o `| tee` esconderia a falha do comando.
+defaults: {run: {shell: bash}}
+
 jobs:
   medir:
     runs-on: ubuntu-latest
