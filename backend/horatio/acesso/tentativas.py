@@ -9,6 +9,10 @@ O limite por e-mail não vale para o IP de onde a conta entrou com sucesso nos �
 Sem isso, qualquer um trancaria o dono para fora por 15 minutos com 20 chutes de onde
 quisesse. Por isso os sucessos ficam guardados 30 dias, e as falhas, só um.
 
+Há também um teto por minuto e por IP que conta até os logins certos. O Ariel vê todos chegarem do
+endereço do Horatio e aceita 10 logins por minuto dali: sem o teto, uma pessoa só, com uma conta
+válida, gastaria a cota de todos.
+
 Toda tentativa entra no banco como falha antes de a senha ser conferida (`comecar`), e só vira
 sucesso depois, se a senha bater (`marcar_sucesso`). A conexão precisa estar em autocommit,
 como as do pool: cada tentativa fica visível na hora para as outras que correm junto, e uma
@@ -23,6 +27,7 @@ JANELA_EM_MINUTOS = 15
 FALHAS_POR_IP = 5
 FALHAS_POR_EMAIL = 20
 DIAS_DE_CONFIANCA = 30
+LOGINS_POR_MINUTO = 5
 
 
 class Bloqueado(Exception):
@@ -46,7 +51,10 @@ def comecar(conn: psycopg.Connection, email: str, ip: str) -> int:
         "INSERT INTO tentativas_de_login (email, ip, sucesso) VALUES (%s, %s, false) RETURNING id",
         (email, ip),
     ).fetchone()["id"]
-    esperas = [_espera(conn, "ip", ip, FALHAS_POR_IP, tentativa)]
+    esperas = [
+        _espera(conn, "ip", ip, FALHAS_POR_IP, tentativa),
+        _espera_do_minuto(conn, ip, tentativa),
+    ]
     if not _ip_de_confianca(conn, email, ip):
         esperas.append(_espera(conn, "email", email, FALHAS_POR_EMAIL, tentativa))
     espera = max((s for s in esperas if s is not None), default=None)
@@ -82,6 +90,16 @@ def _ip_de_confianca(conn: psycopg.Connection, email: str, ip: str) -> bool:
         "AND sucesso AND momento > now() - make_interval(days => %s)) AS confia",
         (email, ip, DIAS_DE_CONFIANCA),
     ).fetchone()["confia"]
+
+
+def _espera_do_minuto(conn: psycopg.Connection, ip: str, propria: int) -> int | None:
+    linha = conn.execute(
+        "SELECT ceil(extract(epoch FROM momento + interval '1 minute' - now()))::int AS segundos "
+        "FROM tentativas_de_login WHERE ip = %s AND id <> %s "
+        "AND momento > now() - interval '1 minute' ORDER BY momento DESC OFFSET %s LIMIT 1",
+        (ip, propria, LOGINS_POR_MINUTO - 1),
+    ).fetchone()
+    return max(linha["segundos"], 1) if linha else None
 
 
 def _espera(

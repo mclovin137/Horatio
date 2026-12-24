@@ -23,6 +23,8 @@ app.add_typer(historico, name="historico")
 
 def _configurar_logs() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    # O INFO do httpx escreve a URL inteira, e a busca do Ariel leva a nota e o CT-e nela.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 def _gravar_em_arquivo(relatorio, saida: Path | None) -> None:

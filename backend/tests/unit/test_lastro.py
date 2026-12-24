@@ -2,7 +2,15 @@
 
 import pytest
 
-from horatio.guardrails.lastro import COMPROMISSO, SEM_LASTRO, conferir, sem_origem, tem_promessa
+from horatio.guardrails.lastro import (
+    COMPROMISSO,
+    LINK,
+    SEM_LASTRO,
+    conferir,
+    sem_links,
+    sem_origem,
+    tem_promessa,
+)
 
 RASTREIO = "- CT-e 1, previsão 22/12/2026: em trânsito.\n  - 15/12/2026 07:30: Em trânsito"
 
@@ -70,3 +78,10 @@ def test_beneficio_prometido_e_barrado(resposta):
 )
 def test_explicar_a_politica_nao_e_promessa(resposta):
     assert not tem_promessa(resposta)
+
+
+@pytest.mark.parametrize("link", ["https://mau.test/x", "www.mau.test", "[aqui](http://mau.test)"])
+def test_link_nao_sai_na_resposta_nem_se_estiver_numa_fonte(link):
+    motivo, _ = conferir(f"Reagende em {link}.", [link])
+    assert motivo == LINK
+    assert "mau.test" not in sem_links(f"Reagende em {link} hoje")

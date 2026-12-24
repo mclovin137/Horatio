@@ -1,4 +1,4 @@
-"""Langfuse Cloud: cada Conversa é uma sessão, cada chamada ao Jev é um span com probabilidades,
+"""Langfuse: cada Conversa é uma sessão, cada chamada ao Jev é um span com probabilidades,
 e os prompts vêm do Prompt Management dele, com o arquivo do código como fallback.
 
 Sem chaves configuradas, tudo aqui é no-op, para o sistema (e os testes) rodarem sem Langfuse.
@@ -6,6 +6,7 @@ Sem chaves configuradas, tudo aqui é no-op, para o sistema (e os testes) rodare
 
 import hashlib
 import logging
+import re
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext
@@ -29,6 +30,11 @@ CHAVES_VISIVEIS = frozenset(
 )
 
 
+# Um nome do sistema, como `fora_de_escopo` ou `qwen2.5:7b`. O modelo também escreve em chaves com
+# estes nomes (o `motivo` de um chamado), e aí o valor é uma frase.
+_NOME = re.compile(r"[A-Za-z0-9_.:/-]{1,60}")
+
+
 def ocultar_textos(*, data: Any, **_: Any) -> Any:
     """Troca todo texto por `[oculto]`, a não ser o das chaves conhecidas. Números ficam: são
     probabilidades, contagens e limiares. Na dúvida, oculta: o Langfuse é um terceiro, e a
@@ -38,7 +44,7 @@ def ocultar_textos(*, data: Any, **_: Any) -> Any:
     if isinstance(data, dict):
         return {
             chave: valor
-            if chave in CHAVES_VISIVEIS and isinstance(valor, str)
+            if chave in CHAVES_VISIVEIS and isinstance(valor, str) and _NOME.fullmatch(valor)
             else ocultar_textos(data=valor)
             for chave, valor in data.items()
         }
@@ -77,7 +83,9 @@ class Observabilidade:
         à versão do prompt do Langfuse que veio na metadata da chamada."""
         if not self.ativa:
             return None
-        return _classe_do_callback()()
+        callback = _classe_do_callback()()
+        callback.ocultar_erros = not self.config.langfuse_conteudo
+        return callback
 
     @contextmanager
     def contexto_da_conversa(
@@ -218,6 +226,18 @@ def _classe_do_callback() -> type:
     from langfuse.langchain import CallbackHandler
 
     class CallbackComPrompt(CallbackHandler):
+        ocultar_erros = True
+
+        # A máscara do SDK não alcança o `status_message`, e um erro pode citar a Conversa.
+        def _get_error_level_and_status_message(self, error):
+            nivel, texto = super()._get_error_level_and_status_message(error)
+            return nivel, type(error).__name__ if self.ocultar_erros else texto
+
+        def on_tool_end(self, output, **kwargs):
+            if self.ocultar_erros and getattr(output, "status", None) == "error":
+                output = output.model_copy(update={"content": OCULTO})
+            return super().on_tool_end(output, **kwargs)
+
         def _registrar_prompt(self, parent_run_id: Any, metadata: dict | None) -> None:
             prompt = (metadata or {}).get("langfuse_prompt")
             if prompt is not None and parent_run_id is not None:

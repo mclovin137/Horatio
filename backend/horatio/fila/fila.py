@@ -48,15 +48,31 @@ def _travar_conversa(conn: psycopg.Connection, conversa_id: str) -> None:
     conn.execute("SELECT 1 FROM conversas WHERE id = %s FOR UPDATE", (conversa_id,))
 
 
+MENSAGENS_NA_FILA_POR_USUARIO = 10
+
+
+class FilaCheia(Exception):
+    """O usuário já tem mensagens demais esperando resposta."""
+
+
 def enfileirar_mensagem(
     conn: psycopg.Connection, conversa_id: str, message_id: str, conteudo: str, sessao: Sessao
 ) -> bool:
     """Grava a mensagem do Cliente e o job numa transação só. Devolve False quando o
-    `message_id` já existia: o reenvio é ignorado sem erro (idempotência)."""
+    `message_id` já existia: o reenvio é ignorado sem erro (idempotência). A fila atende por ordem
+    de chegada, então quem já tem `MENSAGENS_NA_FILA_POR_USUARIO` esperando recebe `FilaCheia`:
+    senão uma pessoa só deixaria as outras sem resposta."""
     with conn.transaction():
         _travar_conversa(conn, conversa_id)
         if gravar_mensagem(conn, conversa_id, "cliente", conteudo, message_id) is None:
             return False
+        esperando = conn.execute(
+            "SELECT count(*) AS n FROM fila_de_jobs WHERE status IN ('pendente', 'processando') "
+            "AND tipo = 'mensagem' AND payload->>'usuario_id' = %s",
+            (sessao.email,),
+        ).fetchone()["n"]
+        if esperando >= MENSAGENS_NA_FILA_POR_USUARIO:
+            raise FilaCheia
         conn.execute(
             "INSERT INTO fila_de_jobs (tipo, conversa_id, message_id, payload) "
             "VALUES ('mensagem', %s, %s, %s)",

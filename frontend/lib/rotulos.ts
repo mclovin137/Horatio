@@ -95,6 +95,7 @@ export const motivoDoGuardrail = comPadrao<string>(
     dado_sensivel: "dado sensível",
     fora_do_contexto: "sem apoio nos documentos",
     sem_lastro: "número sem fonte",
+    link: "link na resposta",
     compromisso: "compromisso que não pode assumir",
     frustracao: "cliente frustrado",
     promessa_indevida: "promessa indevida",

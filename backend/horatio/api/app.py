@@ -53,6 +53,7 @@ def criar_app(
     app.state.abrir_ariel = abrir_ariel
     app.state.memoria_procedural = memoria_procedural
     app.state.vez_do_login = acesso.nova_vez_do_login()
+    app.state.streams = sse.Vagas()
     app.add_exception_handler(PoolTimeout, _banco_ocupado)
     app.add_middleware(
         CORSMiddleware,

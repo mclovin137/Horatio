@@ -29,12 +29,14 @@ from horatio.ariel.tipos import (
     ArielRecusou,
     Cotacao,
     Embarque,
+    Ocorrencia,
     Papel,
     PedidoDeCotacao,
     Rastreio,
     SessaoDoArielVencida,
     Uf,
 )
+from horatio.guardrails.lastro import sem_links
 from horatio.rag.busca import Retriever, formatar_chunks
 
 log = logging.getLogger(__name__)
@@ -255,12 +257,13 @@ def descrever_rastreio(rastreio: Rastreio, *, completo: bool = True) -> str:
     if not rastreio.ocorrencias:
         return f"{resumo}\nNenhuma ocorrência registrada pela transportadora."
     recentes = sorted(rastreio.ocorrencias, key=lambda o: o.em)[-MAXIMO_DE_OCORRENCIAS:]
-    # A descrição vem da transportadora: é dado de terceiro, numa linha só e curta.
-    linhas = [
-        f"  - {o.em:%d/%m/%Y %H:%M}: {' '.join(o.descricao.split())[:120] or 'sem descrição'}"
-        for o in recentes
-    ]
+    # A descrição vem da transportadora: é dado de terceiro, numa linha só, curta e sem link.
+    linhas = [f"  - {o.em:%d/%m/%Y %H:%M}: {_descricao(o) or 'sem descrição'}" for o in recentes]
     return "\n".join([resumo, "Ocorrências informadas pela transportadora:", *linhas])
+
+
+def _descricao(ocorrencia: Ocorrencia) -> str:
+    return sem_links(" ".join(ocorrencia.descricao.split()))[:120]
 
 
 def descrever_cotacao(cotacao: Cotacao, pedido: PedidoDeCotacao) -> str:

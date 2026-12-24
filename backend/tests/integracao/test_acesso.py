@@ -19,7 +19,13 @@ from horatio.acesso.sessoes import (
     limpar_expiradas,
     sessao_valida,
 )
-from horatio.acesso.tentativas import Bloqueado, comecar, limpar_antigas, marcar_sucesso
+from horatio.acesso.tentativas import (
+    LOGINS_POR_MINUTO,
+    Bloqueado,
+    comecar,
+    limpar_antigas,
+    marcar_sucesso,
+)
 from horatio.api import acesso as rotas_de_acesso
 from horatio.ariel.cliente import CredenciaisRecusadas, LoginsDemais
 from horatio.ariel.tipos import ArielForaDoAr, SessaoDoArielVencida, UsuarioDoAriel
@@ -191,9 +197,8 @@ def test_cinco_falhas_do_mesmo_ip_bloqueiam_ate_a_mais_antiga_sair_da_janela(poo
 def test_falhas_com_mais_de_15_minutos_e_sucessos_nao_contam(pool):
     with pool.connection() as conn:
         _falhas(conn, 10, ip="10.0.0.1", ha_minutos=16)
-        for _ in range(10):
-            marcar_sucesso(conn, comecar(conn, EMAIL, "10.0.0.1"))
-        _falhas(conn, 4, ip="10.0.0.1")
+        _tentativas(conn, 10, sucesso=True, ip="10.0.0.1", ha_minutos=2)
+        _falhas(conn, 4, ip="10.0.0.1", ha_minutos=2)
 
         comecar(conn, EMAIL, "10.0.0.1")  # a quinta falha da janela ainda cabe
 
@@ -215,7 +220,7 @@ def test_ip_que_entrou_nos_ultimos_30_dias_escapa_do_limite_por_email(pool):
     """Quem chuta a senha da conta de muitos IPs não tranca o dono para fora: o IP de onde a
     conta entrou com sucesso nos últimos 30 dias não conta o limite por e-mail (o por IP, sim)."""
     with pool.connection() as conn:
-        marcar_sucesso(conn, comecar(conn, EMAIL, "10.0.0.1"))
+        _tentativas(conn, 1, sucesso=True, ip="10.0.0.1", ha_minutos=24 * 60)
         for i in range(20):
             comecar(conn, EMAIL, f"10.0.1.{i}")
 
@@ -610,3 +615,14 @@ async def test_pool_esgotado_vira_503_rapido_e_nao_prende_a_vez_do_login():
 
 def _parametros(caminho: str) -> list[str]:
     return [parte[1:-1] for parte in caminho.split("/") if parte.startswith("{")]
+
+
+def test_login_certo_tambem_conta_no_teto_por_minuto(pool):
+    """Sem isso, uma conta válida gastaria a cota de logins do Ariel, que é de todos."""
+    with pool.connection() as conn:
+        for _ in range(LOGINS_POR_MINUTO):
+            marcar_sucesso(conn, comecar(conn, EMAIL, "10.0.0.9"))
+        with pytest.raises(Bloqueado) as bloqueado:
+            comecar(conn, EMAIL, "10.0.0.9")
+        assert 0 < bloqueado.value.segundos <= 60
+        assert comecar(conn, EMAIL, "10.0.0.10")
