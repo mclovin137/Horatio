@@ -36,8 +36,10 @@ from horatio.acoes.chamado import (
     abrir_chamado,
 )
 from horatio.acoes.tools import (
+    BASE,
     CHAMADO,
     FORA_DO_AR,
+    LISTAR,
     ContextoDoTurno,
     agora,
     anunciar,
@@ -248,7 +250,7 @@ class NosDoGrafo:
             for m in mensagens_do_turno(estado["messages"])
         )
         if not pedidos and (obvia := acao_obvia(texto_da_ultima_do_cliente(estado["messages"]))):
-            return self._pedir(*obvia)
+            return self._pedir(obvia)
         modelo = gerador if pedidos >= MAXIMO_DE_PASSOS else gerador.bind_tools(self._tools(estado))
         resposta = modelo.invoke(
             [self._prompt_de_sistema(prompt, estado), *estado["messages"]],
@@ -257,16 +259,19 @@ class NosDoGrafo:
         if not pedidos and not resposta.tool_calls:
             pergunta = texto_da_ultima_do_cliente(estado["messages"])
             if prometida := acao_prometida(pergunta, str(resposta.content)):
-                return self._pedir(*prometida)
+                # Sem número, "quem paga a volta?" e "chegou tudo?" dão a mesma promessa: com a
+                # política ao lado da lista, o modelo não precisa inventar a regra.
+                politica = (BASE, {"pergunta": pergunta})
+                return self._pedir(prometida, *([politica] if prometida[0] == LISTAR else []))
         if resposta.tool_calls:
             return Command(goto="agente", update={"messages": [resposta]})
         return Command(goto="guardrail_saida", update={"resposta_candidata": str(resposta.content)})
 
     @staticmethod
-    def _pedir(nome: str, args: dict[str, Any]) -> Command[Literal["agente"]]:
-        """Um pedido de Ação que sai do código, no mesmo formato do que sai do modelo."""
-        chamada = {"name": nome, "args": args, "id": f"obvia-{uuid.uuid4().hex}"}
-        pedido = AIMessage(content="", tool_calls=[chamada])
+    def _pedir(*acoes: tuple[str, dict[str, Any]]) -> Command[Literal["agente"]]:
+        """Um pedido de Ações que sai do código, no mesmo formato do que sai do modelo."""
+        chamadas = [{"name": n, "args": a, "id": f"obvia-{uuid.uuid4().hex}"} for n, a in acoes]
+        pedido = AIMessage(content="", tool_calls=chamadas)
         return Command(goto="agente", update={"messages": [pedido]})
 
     def _executar_acoes(

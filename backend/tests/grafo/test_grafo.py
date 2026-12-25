@@ -151,13 +151,22 @@ def test_falha_do_ariel_vira_texto_e_nao_derruba_o_turno(erro, trecho):
 def test_cotacao_traz_preco_prazo_e_validade():
     cenario = de_transacao(tool_call("cotar_frete", COTACAO), "Aqui está.")
 
-    resultado = resultado_da_acao(cenario.turno("quanto fica?"))
+    resultado = resultado_da_acao(cenario.turno("quanto fica 500 kg, 2 m³, nota de 10 mil?"))
 
     # 50,00 fixos + 0,90 por kg + 0,5% da nota, no Ariel de mentira.
     assert "- Transportadora Aurora: R$ 550,00, prazo de 5 dias úteis" in resultado
     assert "Vale até " in resultado
     [pedido] = cenario.ariel.cotacoes
     assert (pedido.cubagem_dm3, pedido.valor_da_nota_centavos) == (2000, 1_000_000)
+
+
+def test_cotacao_com_dado_que_o_cliente_nao_disse_volta_como_pergunta():
+    cenario = de_transacao(tool_call("cotar_frete", COTACAO), "Qual é o peso?")
+
+    resultado = resultado_da_acao(cenario.turno("quanto sai uma geladeira de SP para GO?"))
+
+    assert "ainda não disse o peso em kg" in resultado
+    assert cenario.ariel.cotacoes == []
 
 
 def test_argumento_errado_volta_ao_modelo_em_vez_de_derrubar_o_turno():
@@ -215,18 +224,22 @@ def test_modelo_que_nao_para_de_pedir_acoes_e_interrompido():
 
 
 @pytest.mark.parametrize(
-    ("mensagem", "promessa", "acao"),
+    ("mensagem", "promessa", "acoes"),
     [
-        ("chegou tudo?", "Qual é o número da nota fiscal?", "listar_embarques"),
-        ("a nota é essa: 1001, já saiu?", "Vou verificar, aguarde.", "rastrear_embarque"),
+        (
+            "quem paga a volta?",
+            "Qual é o número da nota fiscal?",
+            ["listar_embarques", "consultar_base_de_conhecimento"],
+        ),
+        ("a nota é essa: 1001, já saiu?", "Vou verificar, aguarde.", ["rastrear_embarque"]),
     ],
 )
-def test_promessa_de_consultar_vira_consulta_e_nao_chega_ao_cliente(mensagem, promessa, acao):
+def test_promessa_de_consultar_vira_consulta_e_nao_chega_ao_cliente(mensagem, promessa, acoes):
     cenario = de_transacao(promessa, "Está em trânsito.")
 
     estado = cenario.turno(mensagem)
 
-    assert estado["acoes_tomadas"] == [acao]
+    assert estado["acoes_tomadas"] == acoes
     assert ultima_resposta(estado) == "Está em trânsito."
     assert not any(promessa in str(m.content) for m in estado["messages"])
 

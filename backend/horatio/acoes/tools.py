@@ -16,12 +16,13 @@ from typing import Annotated, Any
 from zoneinfo import ZoneInfo
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import BaseMessage
+from langchain_core.messages import BaseMessage, HumanMessage
 from langchain_core.tools import BaseTool, tool
 from langgraph.config import get_stream_writer
 from pydantic import Field
 
 from horatio.acoes.chamado import StoreDeChamados, abrir_chamado
+from horatio.acoes.dados_da_cotacao import o_que_faltou_dizer
 from horatio.ariel.tipos import (
     AbrirAriel,
     Ariel,
@@ -171,6 +172,17 @@ def criar_tools(
     ) -> str:
         """Cota o frete entre dois estados. Pergunte antes o que faltar: origem, destino, peso em
         kg, volume em metros cúbicos e valor da nota em reais. Não contrata nada."""
+        faltou = o_que_faltou_dizer(
+            [str(m.content) for m in turno.messages if isinstance(m, HumanMessage)],
+            peso_kg=peso_kg,
+            volume_m3=volume_m3,
+            valor_da_nota=valor_da_nota_reais,
+        )
+        if faltou:
+            return (
+                f"Não foi possível cotar: o Cliente ainda não disse {', '.join(faltou)}. "
+                "Não invente nem estime: pergunte."
+            )
         anunciar(COTAR, {"origem": uf_origem, "destino": uf_destino, "peso_kg": peso_kg})
         pedido = PedidoDeCotacao(
             origem=uf_origem,
