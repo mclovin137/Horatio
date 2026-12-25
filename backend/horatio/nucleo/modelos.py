@@ -98,6 +98,8 @@ class FabricaDeModelos:
                 model=modelo,
                 base_url=self.config.ollama_url,
                 num_ctx=self.config.ollama_contexto,
+                num_predict=self.config.ollama_maximo_de_tokens,
+                client_kwargs={"timeout": self.config.ollama_espera_segundos},
                 **{"temperature": 0.2, **opcoes},
             )
         if provedor == "openai":
