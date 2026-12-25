@@ -1,6 +1,12 @@
 import pytest
 
-from horatio.roteador.pedido_obvio import LISTAR, RASTREAR, acao_obvia, pede_cotacao
+from horatio.roteador.pedido_obvio import (
+    LISTAR,
+    RASTREAR,
+    acao_obvia,
+    acao_prometida,
+    pede_cotacao,
+)
 
 CHAVE = "3" * 44
 
@@ -37,6 +43,11 @@ def test_acao_obvia(mensagem, acao):
         ("são 20 quilos e 0,1 m³", True),
         ("quero cotar um frete para Minas", True),
         ("preciso de uma cotação", True),
+        ("quanto custa mandar uma mesa pra Bahia?", True),
+        ("quanto tempo leva para Goiás?", False),
+        ("vocês atendem o Ceará?", False),
+        ("quanto custa para mandar de volta?", False),
+        ("são 90 kg em 3 m³, qual o peso que conta?", False),
         ("como funciona a cotação?", False),
         ("qual o peso máximo por volume?", False),
         ("quanto custa a reentrega?", False),
@@ -44,3 +55,20 @@ def test_acao_obvia(mensagem, acao):
 )
 def test_pede_cotacao(mensagem, sim):
     assert pede_cotacao(mensagem) is sim
+
+
+@pytest.mark.parametrize(
+    ("mensagem", "resposta", "acao"),
+    [
+        ("tudo certo aí?", "Vou verificar os seus embarques.", (LISTAR, {})),
+        ("tudo certo aí?", "Listando os últimos embarques...", (LISTAR, {})),
+        ("77 é a nota", "Qual é a chave do CT-e?", (RASTREAR, {"nota_fiscal": 77})),
+        ("a nota é de R$ 500, 30 kg", "Vou consultar.", (LISTAR, {})),
+        ("tudo certo aí?", "Posso abrir um chamado?", None),
+        ("tudo certo aí?", "A carga está em trânsito.", None),
+        ("tenho uma carga", "Vamos ver o preço: qual é o estado de destino?", None),
+        ("quero cotar um frete", "Vou verificar. Tem o número da nota?", None),
+    ],
+)
+def test_acao_prometida(mensagem, resposta, acao):
+    assert acao_prometida(mensagem, resposta) == acao

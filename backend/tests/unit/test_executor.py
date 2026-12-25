@@ -105,6 +105,19 @@ def test_sem_tokens_antes_do_guardrail_o_rascunho_reprovado_nunca_sai():
     assert etapas_antes[-1] == "guardrail_saida", "os tokens só saem depois da aprovação"
 
 
+def test_promessa_trocada_por_uma_acao_nao_sai_junto_com_a_resposta():
+    cenario = Cenario(
+        gerador=["Vou verificar, aguarde.", "Está em trânsito."],
+        jev=JevFalso(choices={"intencao": "transacao"}),
+    )
+    executor = ExecutorDoGrafo(cenario.grafo)
+
+    eventos = list(executor.executar(job_de_mensagem("chegou tudo?")))
+
+    texto = "".join(e.dados["texto"] for e in eventos if e.tipo == "token")
+    assert texto == "Está em trânsito."
+
+
 def test_com_tokens_antes_do_guardrail_o_rascunho_sai_e_a_reprovacao_avisa():
     cenario = Cenario(
         gerador=["Prometo resolver tudo.", "O reembolso segue a política."],

@@ -36,8 +36,10 @@ from horatio.acoes.chamado import (
     abrir_chamado,
 )
 from horatio.acoes.tools import (
+    BASE,
     CHAMADO,
     FORA_DO_AR,
+    LISTAR,
     ContextoDoTurno,
     agora,
     anunciar,
@@ -79,7 +81,7 @@ from horatio.nucleo.modelos import FabricaDeModelos
 from horatio.observabilidade.langfuse import Observabilidade
 from horatio.prompts import Prompt, carregar_prompt
 from horatio.rag.busca import Retriever, formatar_chunks
-from horatio.roteador.pedido_obvio import acao_obvia
+from horatio.roteador.pedido_obvio import acao_obvia, acao_prometida
 from horatio.roteador.roteador import REGRAS as REGRAS_DO_ROTEADOR
 from horatio.roteador.roteador import rotear
 
@@ -235,7 +237,8 @@ class NosDoGrafo:
     ) -> Command[Literal["agente", "guardrail_saida", "escalar"]]:
         """Um passo do loop: ou o modelo pede Ações, ou as Ações pedidas rodam. Depois de
         `MAXIMO_DE_PASSOS` pedidos no turno, ele precisa responder com o que já tem. Quando a
-        mensagem já traz o embarque, a primeira Ação sai do código, sem gastar o modelo."""
+        mensagem já traz o embarque, a primeira Ação sai do código, sem gastar o modelo. Quando o
+        modelo só promete consultar, o código consulta, e a promessa não chega ao Cliente."""
         ultima = estado["messages"][-1]
         if isinstance(ultima, AIMessage) and ultima.tool_calls:
             return self._executar_acoes(estado, ultima.tool_calls)
@@ -247,18 +250,29 @@ class NosDoGrafo:
             for m in mensagens_do_turno(estado["messages"])
         )
         if not pedidos and (obvia := acao_obvia(texto_da_ultima_do_cliente(estado["messages"]))):
-            nome, args = obvia
-            chamada = {"name": nome, "args": args, "id": f"obvia-{uuid.uuid4().hex}"}
-            pedido = AIMessage(content="", tool_calls=[chamada])
-            return Command(goto="agente", update={"messages": [pedido]})
+            return self._pedir(obvia)
         modelo = gerador if pedidos >= MAXIMO_DE_PASSOS else gerador.bind_tools(self._tools(estado))
         resposta = modelo.invoke(
             [self._prompt_de_sistema(prompt, estado), *estado["messages"]],
             config={"metadata": prompt.metadata()},
         )
+        if not pedidos and not resposta.tool_calls:
+            pergunta = texto_da_ultima_do_cliente(estado["messages"])
+            if prometida := acao_prometida(pergunta, str(resposta.content)):
+                # Sem número, "quem paga a volta?" e "chegou tudo?" dão a mesma promessa: com a
+                # política ao lado da lista, o modelo não precisa inventar a regra.
+                politica = (BASE, {"pergunta": pergunta})
+                return self._pedir(prometida, *([politica] if prometida[0] == LISTAR else []))
         if resposta.tool_calls:
             return Command(goto="agente", update={"messages": [resposta]})
         return Command(goto="guardrail_saida", update={"resposta_candidata": str(resposta.content)})
+
+    @staticmethod
+    def _pedir(*acoes: tuple[str, dict[str, Any]]) -> Command[Literal["agente"]]:
+        """Um pedido de Ações que sai do código, no mesmo formato do que sai do modelo."""
+        chamadas = [{"name": n, "args": a, "id": f"obvia-{uuid.uuid4().hex}"} for n, a in acoes]
+        pedido = AIMessage(content="", tool_calls=chamadas)
+        return Command(goto="agente", update={"messages": [pedido]})
 
     def _executar_acoes(
         self, estado: EstadoDaConversa, chamadas: Sequence[ToolCall]

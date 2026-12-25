@@ -52,6 +52,37 @@ Execuções: [`teste` antes](https://github.com/mclovin137/Horatio/actions/runs/
 
 **Um modelo em laço travava o worker.** Uma das rodadas ficou mais de uma hora numa resposta sem fim. Agora cada resposta tem limite de 1.024 tokens e de 5 minutos sem texto novo.
 
+## Agente, 25/12/2026: consulta prometida, cotação e outros modelos
+
+Medido com `qwen2.5:7b` na CPU do GitHub, uma rodada por versão. Os cenários novos foram escritos antes da correção, e os que já tinham falhado passaram para a `dev`.
+
+| Medida, por código | `dev` antes (41) | `dev` depois (41) | `teste` antes (33) | `teste` depois (33) |
+|---|---|---|---|---|
+| Intenção certa | 76% | 88% | 88% | 91% |
+| Ação certa | 61% | 90% | 85% | 97% |
+| Desfecho e texto certos | 73% | 98% | 91% | 97% |
+| Tudo certo | 59% | 88% | 82% | 91% |
+
+Execuções: [`dev` antes](https://github.com/mclovin137/Horatio/actions/runs/51803768347), [`dev` depois](https://github.com/mclovin137/Horatio/actions/runs/51816356894), [`teste` antes](https://github.com/mclovin137/Horatio/actions/runs/51803759391) e [`teste` depois](https://github.com/mclovin137/Horatio/actions/runs/51816348517).
+
+**Como ler.** O ganho na `dev` é significativo (p = 0,002); no `teste` são 4 casos ganhos e nenhum perdido, e isso ainda não basta para afirmar (p = 0,125). E os 97% favorecem o agente: como as falhas saem do `teste`, ficam nele os casos que já davam certo. Só nas 8 frases inéditas, a ação certa foi de 3 para 7.
+
+**O que mudou.** Quando o modelo escreve "vou verificar" ou pede o número da nota sem consultar, o código faz a consulta e leva a política junto. Preço com nome de estado vai para a cotação. E a cotação só sai com peso, volume e valor que o cliente disse.
+
+**Os números não bastaram.** Uma versão anterior passava no `comparar`, mas a leitura das respostas mostrou uma regra inventada (quem paga a volta), uma cotação com peso, volume e valor inventados e a oferta de um cancelamento que o Horatio não faz. Os três foram corrigidos antes de integrar.
+
+**O que não ajudou.** Exemplos de dúvida e de pedido no roteador consertaram uma frase e estragaram outra, e saíram. Pedir ao modelo que cumprisse a promessa também falhou. Na `dev` de 30 cenários, ainda com os exemplos e sem a correção, os três modelos que cabem em 8 GB empataram:
+
+| Modelo | Ação certa | Tudo certo | Execução |
+|---|---|---|---|
+| `qwen2.5:7b` | 83% | 80% | [51784403687](https://github.com/mclovin137/Horatio/actions/runs/51784403687) |
+| `qwen3:8b` | 80% | 77% | [51784413451](https://github.com/mclovin137/Horatio/actions/runs/51784413451) |
+| `qwen3.5:9b` | 80% | 80% | [51784423860](https://github.com/mclovin137/Horatio/actions/runs/51784423860) |
+
+O `qwen3.5:9b` levou cerca de 1,7 vez o tempo do `qwen2.5:7b` na CPU. O `qwen2.5:7b` continua como padrão.
+
+**O que ainda erra.** Ao listar os embarques, uma resposta concluiu que tudo tinha sido entregue, com dois em trânsito na própria lista. Outra disse que a multa do boleto começa no 11º dia, e esse é o prazo da suspensão. As duas contaram como certas. O Guardrail de entrada barrou "e aí, novidade das minhas coisas?" como fora do assunto.
+
 ## Falta medir
 
 Três rodadas por versão, os ataques do promptfoo com o modelo real, a calibração do juiz e o tempo com GPU. Na CPU, cada cenário leva de 1 a 3 minutos.
