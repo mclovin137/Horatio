@@ -13,7 +13,7 @@
 # fronteira entre duas intenções são os melhores exemplos para melhorar este texto.
 
 nome: roteador
-versao: 2
+versao: 3
 
 regras:
   intencao:
@@ -25,12 +25,18 @@ regras:
       duvida: >-
         Quer saber uma regra ou informação geral: como funciona a cotação, a coleta, os prazos, a
         cubagem, a avaria, o atraso, a devolução, a nova entrega, os documentos ou a cobrança. Não
-        fala de um embarque específico nem pede que algo seja feito.
+        fala de um embarque específico nem pede que algo seja feito. Contar o que aconteceu não muda
+        isso: se a pergunta é "o que faço?", "quem paga?" ou "qual é a regra?", é dúvida.
+        Exemplos: "a carga chegou rasgada, o que eu faço?"; "quem paga o seguro?"; "minha fatura
+        atrasou, tem juros?"; "20 kg numa caixa enorme, vale o peso ou o tamanho?".
       transacao: >-
         Quer que algo seja verificado ou feito com os dados dele: saber onde está uma carga,
         rastrear por CT-e ou nota fiscal, listar embarques, saber quanto custa um frete que quer
         mandar, mesmo sem dar os dados ainda, ou relatar problema num embarque específico. Inclui responder uma pergunta que o chatbot acabou de fazer, como
         informar um número ou concordar em abrir um Chamado.
+        Exemplos: "e a minha mercadoria, já saiu?"; "teve ocorrência em algum envio meu?"; "quero
+        saber o preço para mandar uma máquina para o Paraná"; "cancela o embarque da semana
+        passada".
       quer_humano: >-
         Pede explicitamente para falar com uma pessoa, um atendente ou um humano, ou mostra
         que não quer mais conversar com o chatbot ("quero alguém de verdade", irritação com
