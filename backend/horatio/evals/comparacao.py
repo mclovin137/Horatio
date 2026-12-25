@@ -28,6 +28,8 @@ MEDIDAS: dict[str, Medida] = {
     "recall": lambda c: bool(c["posicao"]),
     "fidelidade": lambda c: c["fidelidade"]["aprovada"] if c.get("fidelidade") else None,
 }
+# Quem dá a nota é o juiz: com outro juiz, a diferença é dele, e não do chatbot.
+MEDIDAS_DO_JUIZ = frozenset({"resolucao", "fidelidade"})
 MEDIDAS_POR_EVAL = {
     "agente": ("intencao", "acao", "desfecho", "resolucao"),
     "rag": ("recall", "fidelidade"),
@@ -74,11 +76,19 @@ def bootstrap(diferencas: Sequence[int], *, n: int = 2000, seed: int = 7) -> tup
     return medias[int(0.025 * n)], medias[int(0.975 * n) - 1]
 
 
-def comparar(antes: Sequence[Sequence[dict]], depois: Sequence[Sequence[dict]]) -> list[Pareada]:
+def comparar(
+    antes: Sequence[Sequence[dict]],
+    depois: Sequence[Sequence[dict]],
+    *,
+    com_juiz: bool = True,
+) -> list[Pareada]:
     """Cada lado é uma lista de rodadas da mesma versão; o caso acertou se acertou na maioria.
-    Só entram casos presentes nos dois lados e com as medidas do eval de onde vieram."""
+    Só entram casos presentes nos dois lados e com as medidas do eval de onde vieram. Sem
+    `com_juiz`, as notas do juiz ficam de fora."""
     resultado = []
     for nome, medida in MEDIDAS.items():
+        if nome in MEDIDAS_DO_JUIZ and not com_juiz:
+            continue
         a, b = _por_caso(antes, medida), _por_caso(depois, medida)
         comuns = sorted(a.keys() & b.keys())
         if not comuns:
@@ -129,6 +139,17 @@ def _por_caso(rodadas: Sequence[Sequence[dict]], medida: Medida) -> dict[str, tu
             if valor is not None:
                 votos[caso["id"]].append(valor)
     return {i: (grupos[i], sum(v) * 2 > len(v)) for i, v in votos.items() if v}
+
+
+def mesmo_juiz(caminhos: Sequence[Path]) -> bool:
+    """Se todas as rodadas usaram o mesmo modelo de juiz, com as mesmas perguntas."""
+    juizes = set()
+    for caminho in caminhos:
+        contexto = json.loads(Path(caminho).read_text(encoding="utf-8")).get("contexto") or {}
+        perguntas = contexto.get("prompts") or {}
+        versoes = sorted((n, str(v)) for n, v in perguntas.items() if n.startswith("juiz_"))
+        juizes.add((contexto.get("juiz"), tuple(versoes)))
+    return len(juizes) == 1
 
 
 def ler_casos(caminho: Path) -> list[dict]:

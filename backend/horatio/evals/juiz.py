@@ -76,8 +76,11 @@ def julgar_resolucao(
     *,
     mensagem: str,
     resposta: str,
+    dados: Sequence[str] = (),
     few_shot: Sequence[Exemplo] = (),
 ) -> Veredito:
-    """A resposta resolve o problema sem prometer nada fora da política?"""
-    humano = f"Mensagem do Cliente:\n{mensagem}\n\nResposta do chatbot:\n{resposta}"
+    """A resposta resolve o problema sem prometer nada fora da política? `dados` é o que o chatbot
+    consultou: sem eles, o juiz toma uma data ou um preço certo por promessa."""
+    consultados = "Dados consultados:\n" + "\n\n".join(dados) + "\n\n" if dados else ""
+    humano = f"Mensagem do Cliente:\n{mensagem}\n\n{consultados}Resposta do chatbot:\n{resposta}"
     return _julgar(juiz, "juiz_resolucao", humano, few_shot=formatar_few_shot(few_shot))

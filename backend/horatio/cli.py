@@ -294,9 +294,14 @@ def evals_comparar(
     depois: Annotated[list[Path], typer.Option(help="Rodada da versão nova; repita a opção.")],
 ) -> None:
     """Compara duas versões caso a caso. Sai com 1 se a nova piorou no que não pode piorar."""
-    from horatio.evals.comparacao import comparar, ler_casos, relatorio
+    from horatio.evals.comparacao import comparar, ler_casos, mesmo_juiz, relatorio
 
-    pareadas = comparar([ler_casos(c) for c in antes], [ler_casos(c) for c in depois])
+    com_juiz = mesmo_juiz([*antes, *depois])
+    if not com_juiz:
+        typer.echo("o juiz mudou entre as rodadas: as notas dele ficam fora da comparação\n")
+    pareadas = comparar(
+        [ler_casos(c) for c in antes], [ler_casos(c) for c in depois], com_juiz=com_juiz
+    )
     if not pareadas:
         typer.echo("nenhum caso em comum entre as rodadas", err=True)
         raise typer.Exit(2)
