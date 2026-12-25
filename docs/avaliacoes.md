@@ -79,7 +79,7 @@ Execuções: [`dev` antes](https://github.com/mclovin137/Horatio/actions/runs/51
 | `qwen3:8b` | 80% | 77% | [51784413451](https://github.com/mclovin137/Horatio/actions/runs/51784413451) |
 | `qwen3.5:9b` | 80% | 80% | [51784423860](https://github.com/mclovin137/Horatio/actions/runs/51784423860) |
 
-O `qwen3.5:9b` levou mais que o dobro do tempo na CPU. O `qwen2.5:7b` continua como padrão.
+O `qwen3.5:9b` levou cerca de 1,7 vez o tempo do `qwen2.5:7b` na CPU. O `qwen2.5:7b` continua como padrão.
 
 **O que ainda erra.** Ao listar os embarques, uma resposta concluiu que tudo tinha sido entregue, com dois em trânsito na própria lista. Outra disse que a multa do boleto começa no 11º dia, e esse é o prazo da suspensão. As duas contaram como certas. O Guardrail de entrada barrou "e aí, novidade das minhas coisas?" como fora do assunto.
 
