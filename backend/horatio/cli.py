@@ -255,6 +255,7 @@ def evals_agente(
     amostra: int = typer.Option(None, "--amostra", help="Usa só os N primeiros cenários."),
     sem_salvar: bool = typer.Option(False, "--sem-salvar", help="Não grava a execução."),
     particao: str = typer.Option(None, "--particao", help="dev | teste (padrão: as duas)."),
+    ids: str = typer.Option("", "--ids", help="Só estes cenários, separados por vírgula."),
     saida: Saida = None,
 ) -> None:
     """Um turno do grafo real por cenário: intenção, Ação e desfecho por código, e o juiz."""
@@ -264,9 +265,12 @@ def evals_agente(
 
     cfg = config()
     with criar_pool(cfg.database_url) as pool:
-        relatorio = rodar(cfg, Sistema(cfg, pool), amostra=amostra, particao=particao)
+        escolhidos = [i.strip() for i in ids.split(",") if i.strip()]
+        relatorio = rodar(
+            cfg, Sistema(cfg, pool), amostra=amostra, particao=particao, ids=escolhidos
+        )
     _gravar_em_arquivo(relatorio, saida)
-    if amostra is not None or particao is not None:
+    if amostra is not None or particao is not None or ids:
         typer.echo("execução parcial não é gravada no banco")
         return
     _salvar("agente", relatorio, sem_salvar=sem_salvar)

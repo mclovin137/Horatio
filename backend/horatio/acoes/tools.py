@@ -9,7 +9,7 @@ texto, com o motivo, para o modelo explicar. Cada Ação é anunciada no stream 
 
 import logging
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Annotated, Any
@@ -239,6 +239,15 @@ def reais(centavos: int) -> str:
 
 def dia(data: date | None) -> str:
     return f"{data:%d/%m/%Y}" if data else "não informada"
+
+
+# Como começa o que uma Ação do Ariel devolve quando deu certo.
+_DADOS_DO_ARIEL = ("- CT-e", "Últimos embarques:", "Cotação de")
+
+
+def dado_do_ariel(resultados: Sequence[str]) -> str | None:
+    """O último resultado que o Cliente pode ler como está: escrito pelo código, sem modelo."""
+    return next((r for r in reversed(resultados) if r.startswith(_DADOS_DO_ARIEL)), None)
 
 
 def descrever_embarque(embarque: Embarque) -> str:

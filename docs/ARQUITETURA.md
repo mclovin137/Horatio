@@ -37,7 +37,7 @@ flowchart TD
   AG -->|falhas seguidas| ES
   GS -->|1ª reprovação| GR
   GS -->|1ª reprovação| AG
-  GS -->|2ª reprovação| ES
+  GS -->|2ª reprovação, sem dado do Ariel| ES
   GS --> S
   ES --> S
   S --> FIM([fim])
@@ -60,7 +60,8 @@ flowchart TD
 | Guardrail de entrada | Barra manipulação e assunto de fora | modelo decisor |
 | Lastro | Recusa número que não está em nenhuma fonte do turno, e compromisso que o chatbot não pode assumir | código |
 | Guardrail de saída | Recusa invenção, promessa e vazamento | modelo decisor |
-| Escalonamento | Abre chamado por pedido, frustração, falhas seguidas ou duas reprovações | código |
+| Dado puro | Se a resposta sobre um rastreio ou cotação é reprovada duas vezes, mostra o que o Ariel devolveu, sem o texto do modelo | código |
+| Escalonamento | Abre chamado por pedido, frustração, falhas seguidas ou duas reprovações sem dado do Ariel | código |
 
 O texto só chega à tela depois de aprovado (`TOKENS_ANTES_DO_GUARDRAIL=false`). Isso aumenta o tempo até o primeiro texto; com `true`, ele aparece antes e é apagado se for reprovado.
 

@@ -268,6 +268,19 @@ def test_guardrail_de_saida_reprova_duas_vezes_e_escala_com_chamado():
     assert len(cenario.chamados.listar()) == 1
 
 
+def test_rastreio_reprovado_duas_vezes_mostra_o_dado_do_ariel_sem_o_texto_do_modelo():
+    cenario = Cenario(
+        gerador=["Chega amanhã, prometo.", "Chega amanhã sem falta."],
+        jev=JevFalso(choices={"intencao": "transacao"}, nouls={"fora_do_contexto": 0.9}),
+    )
+
+    estado = cenario.turno("onde está a nota 1001?")
+
+    assert ultima_resposta(estado).startswith(f"- CT-e {CHAVE_EM_TRANSITO}")
+    assert "amanhã" not in ultima_resposta(estado)
+    assert estado["desfecho"] == "Resolvida" and cenario.chamados.listar() == []
+
+
 def test_guardrail_de_saida_ve_a_pergunta_e_o_resultado_das_acoes():
     cenario = de_transacao(RASTREAR, "Está em trânsito.")
 

@@ -42,6 +42,7 @@ from horatio.acoes.tools import (
     agora,
     anunciar,
     criar_tools,
+    dado_do_ariel,
 )
 from horatio.ariel.tipos import AbrirAriel, Papel
 from horatio.grafo.estado import EstadoDaConversa, inicio_do_turno
@@ -92,6 +93,7 @@ TURNOS_MANTIDOS_APOS_RESUMO = 2
 # Entra no histórico no lugar da mensagem barrada: guardada, a tentativa de manipulação voltaria a
 # ser lida pelo gerador em todos os turnos seguintes.
 MENSAGEM_BARRADA = "(mensagem barrada pelo Guardrail de entrada: {motivo})"
+OFERTA_DE_ATENDENTE = "Se precisar de mais alguma coisa, posso passar para um atendente."
 MOTIVOS = {
     "pedido_do_cliente": "Cliente pediu para falar com uma pessoa",
     "guardrail_saida": "Resposta reprovada pelo Guardrail de saída",
@@ -363,8 +365,9 @@ class NosDoGrafo:
 
     def _reprovar(
         self, estado: EstadoDaConversa, motivo: str | None, critica: str | None
-    ) -> Command[Literal["gerar_resposta", "agente", "escalar"]]:
-        """Na primeira vez, volta para quem escreveu, com a crítica; na segunda, desiste."""
+    ) -> Command[Literal["gerar_resposta", "agente", "escalar", "salvar_memoria"]]:
+        """Na primeira vez, volta para quem escreveu, com a crítica. Na segunda, se uma Ação trouxe
+        o dado, o Cliente recebe o próprio dado, sem texto do modelo; senão, vai a um Atendente."""
         tentativas = estado.get("tentativas", 0)
         if tentativas < MAXIMO_DE_CORRECOES:
             return Command(
@@ -373,6 +376,16 @@ class NosDoGrafo:
                     "critica": critica,
                     "motivo_da_reprovacao": motivo,
                     "tentativas": tentativas + 1,
+                },
+            )
+        do_turno = mensagens_do_turno(estado["messages"])
+        if dado := dado_do_ariel([str(m.content) for m in do_turno if isinstance(m, ToolMessage)]):
+            return Command(
+                goto="salvar_memoria",
+                update={
+                    "messages": [AIMessage(f"{dado}\n\n{OFERTA_DE_ATENDENTE}")],
+                    "motivo_da_reprovacao": motivo,
+                    "desfecho": estado.get("desfecho") or "Resolvida",
                 },
             )
         return self._desistir(motivo)
