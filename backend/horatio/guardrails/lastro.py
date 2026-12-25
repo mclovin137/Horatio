@@ -1,7 +1,7 @@
 """As conferências da saída que não dependem de modelo: número sem origem, promessa e link.
 
-Um valor, uma data, um prazo ou uma chave de CT-e que aparece na resposta precisa ter vindo de
-uma Ação, de um trecho da Base ou da própria Conversa. E o Horatio nunca aprova reembolso,
+Um valor, uma data, um prazo, um horário ou uma chave de CT-e que aparece na resposta precisa ter
+vindo de uma Ação, de um trecho da Base ou da própria Conversa. E o Horatio nunca aprova reembolso,
 indenização, desconto ou isenção: nenhuma Ação dele faz isso, então nenhuma resposta pode dizer
 que foi feito. Também não manda link: a Base não tem nenhum, então um link na resposta veio de quem
 escreveu a mensagem ou a ocorrência, e pode ser golpe. Rodam antes do decisor, porque são de graça
@@ -29,8 +29,12 @@ CRITICAS = {
 _DINHEIRO = re.compile(r"R\$\s*(\d[\d.]*(?:,\d{1,2})?)")
 _DATA = re.compile(r"(?<!\d)(\d{1,2})/(\d{1,2})(?:/(\d{4}|\d{2}))?(?!\d)")
 _PRAZO = re.compile(
-    r"(?<![\d,.])(\d{1,4})\s*(%|dias?|horas?|semanas?|m[eê]s(?:es)?)(?!\w)", re.IGNORECASE
+    r"(?<![\d,.])(\d{1,4})\s*(%|dias?|horas?|semanas?|m[eê]s(?:es)?)(?!\w)"
+    r"(?:\s+([úu]t|corrid))?",
+    re.IGNORECASE,
 )
+# 14h, 14h30 e 14:00.
+_HORA = re.compile(r"(?<![\d:])(\d{1,2})(?:h(\d{2})?|:(\d{2}))(?!\w|:\d)", re.IGNORECASE)
 _CHAVE = re.compile(r"(?<!\d)\d(?:[ .-]?\d){43}(?!\d)")
 
 _BENEFICIO = r"(?:reembols|ressarci|indeniza|estorn|descont|isen[çct]|abon)\w*"
@@ -95,7 +99,10 @@ def _fatos(texto: str) -> Iterator[tuple[Fato, str]]:
         dia, mes, ano = m.groups()
         yield ("data", str(int(dia)), str(int(mes)), ano[-2:] if ano else ""), m.group(0)
     for m in _PRAZO.finditer(texto):
-        yield ("prazo", str(int(m.group(1))), m.group(2).lower()[:3]), m.group(0)
+        tipo = (m.group(3) or "")[-1:].lower()  # "t" de úteis, "d" de corridos
+        yield ("prazo", str(int(m.group(1))), m.group(2).lower()[:3], tipo), m.group(0)
+    for m in _HORA.finditer(texto):
+        yield ("hora", str(int(m.group(1))), m.group(2) or m.group(3) or "00"), m.group(0)
     for m in _CHAVE.finditer(texto):
         yield ("chave", re.sub(r"\D", "", m.group(0))), m.group(0)
 
@@ -108,4 +115,12 @@ def _aparece(fato: Fato, conhecidos: set[Fato]) -> bool:
         return any(
             c[:3] == fato[:3] and (not fato[3] or not c[3]) for c in conhecidos if c[0] == "data"
         )
+    # "7 dias" vale para "7 dias corridos", e o contrário; "7 dias úteis", não.
+    if fato[0] == "prazo":
+        return any(
+            c[:3] == fato[:3] and (not fato[3] or not c[3]) for c in conhecidos if c[0] == "prazo"
+        )
+    # "48h" também se escreve "48 horas".
+    if fato[0] == "hora" and fato[2] == "00":
+        return ("prazo", fato[1], "hor", "") in conhecidos
     return False

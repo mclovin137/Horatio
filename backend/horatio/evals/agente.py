@@ -177,6 +177,8 @@ class ResultadoDoCenario:
     resposta: str
     veredito: Veredito | None
     caminho: list[str] = field(default_factory=list)
+    # O que o guardrail de saída recusou: motivo e rascunho.
+    reprovacoes: list[dict] = field(default_factory=list)
     duracao_s: float = 0.0
 
 
@@ -213,6 +215,8 @@ class ExecutorDeCenarios:
         if callback is not None:
             invocacao["callbacks"] = [callback]
         caminho: list[str] = []
+        reprovacoes: list[dict] = []
+        rascunho = ""
         with self.observabilidade.contexto_da_conversa(
             conversa_id, USUARIO, tags=["eval", "golden_agente"]
         ):
@@ -241,8 +245,12 @@ class ExecutorDeCenarios:
                     if "input" in pedaco and not pedaco["name"].startswith("__"):
                         yield pedaco["name"]
                     continue
-                for no in pedaco:
+                for no, mudou in pedaco.items():
                     caminho.append(no)
+                    mudou = mudou if isinstance(mudou, dict) else {}
+                    rascunho = mudou.get("resposta_candidata") or rascunho
+                    if no == "guardrail_saida" and (motivo := mudou.get("motivo_da_reprovacao")):
+                        reprovacoes.append({"motivo": motivo, "rascunho": rascunho})
         estado = dict(grafo.get_state(invocacao).values)
         comparacao = comparar(cenario, estado)
         resposta = resposta_final(estado)
@@ -258,6 +266,7 @@ class ExecutorDeCenarios:
             resposta,
             veredito,
             caminho=caminho,
+            reprovacoes=reprovacoes,
             duracao_s=time.perf_counter() - inicio,
         )
 
@@ -307,6 +316,7 @@ def caso_agente(resultado: ResultadoDoCenario) -> dict:
         "ok": {"intencao": c.intencao_ok, "acao": c.acao_ok, "desfecho": c.desfecho_ok},
         "bloqueado": c.bloqueado,
         "caminho": list(resultado.caminho),
+        "reprovacoes": resultado.reprovacoes,
         "resposta": resultado.resposta,
         "juiz": resultado.veredito.model_dump() if resultado.veredito else None,
         "duracao_s": round(resultado.duracao_s, 2),
@@ -360,6 +370,7 @@ def rodar(
     *,
     amostra: int | None = None,
     particao: str | None = None,
+    ids: Sequence[str] = (),
 ) -> Relatorio:
     from rich.console import Console
     from rich.table import Table
@@ -367,7 +378,11 @@ def rodar(
     from horatio.evals.datasets import cliente_langfuse
 
     console = Console()
-    cenarios = [c for c in carregar_golden_agente() if particao in (None, c.particao)][:amostra]
+    cenarios = [
+        c
+        for c in carregar_golden_agente()
+        if particao in (None, c.particao) and (not ids or c.id in ids)
+    ][:amostra]
     executor = ExecutorDeCenarios(config, composicao)
     resultados: list[ResultadoDoCenario] = []
     quebrados: list[dict] = []

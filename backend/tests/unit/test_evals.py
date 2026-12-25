@@ -512,3 +512,18 @@ def test_um_cenario_que_quebra_nao_derruba_a_rodada(monkeypatch):
 
     assert relatorio.resumo["erros"] == 2
     assert "não respondeu" in relatorio.casos[0]["erro"]
+
+
+def test_a_rodada_guarda_o_que_o_guardrail_recusou():
+    config = Config(_env_file=None, modelos_falsos=True)
+    composicao = composicao_falsa(
+        gerador=["Chega amanhã.", "Chega amanhã."],
+        jev=JevFalso(choices={"intencao": "transacao"}, nouls={"fora_do_contexto": 0.9}),
+        juiz=[agente.Veredito(critica="ok", aprovada=True)],
+        config=config,
+    )
+    relatorio = agente.rodar(config, composicao, ids=["ag22"])
+
+    [caso] = relatorio.casos
+    assert [r["motivo"] for r in caso["reprovacoes"]] == ["fora_do_contexto"] * 2
+    assert caso["reprovacoes"][0]["rascunho"] == "Chega amanhã."

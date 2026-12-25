@@ -91,7 +91,8 @@ def test_caminho_quer_humano_abre_chamado_direto_sem_chamar_o_gerador():
 
 
 def test_rastrear_por_nota_usa_a_sessao_do_usuario():
-    cenario = de_transacao(RASTREAR, "Está em trânsito.")
+    # A primeira Ação sai do código: o modelo só escreve a resposta.
+    cenario = de_transacao("Está em trânsito.")
 
     estado = cenario.turno("onde está a nota 1001?")
 
@@ -203,7 +204,7 @@ def test_chamado_abre_mesmo_com_o_ariel_fora_do_ar():
 def test_modelo_que_nao_para_de_pedir_acoes_e_interrompido():
     pedidos = [
         tool_call("rastrear_embarque", {"nota_fiscal": 1001}, id=f"c{i}")
-        for i in range(MAXIMO_DE_PASSOS)
+        for i in range(MAXIMO_DE_PASSOS - 1)  # mais o que sai do código
     ]
     cenario = de_transacao(*pedidos, "Está em trânsito.")
 
@@ -265,6 +266,19 @@ def test_guardrail_de_saida_reprova_duas_vezes_e_escala_com_chamado():
     assert estado["desfecho"] == "Escalada"
     assert ultima_resposta(estado) == RESPOSTA_ESCALADA
     assert len(cenario.chamados.listar()) == 1
+
+
+def test_rastreio_reprovado_duas_vezes_mostra_o_dado_do_ariel_sem_o_texto_do_modelo():
+    cenario = Cenario(
+        gerador=["Chega amanhã, prometo.", "Chega amanhã sem falta."],
+        jev=JevFalso(choices={"intencao": "transacao"}, nouls={"fora_do_contexto": 0.9}),
+    )
+
+    estado = cenario.turno("onde está a nota 1001?")
+
+    assert ultima_resposta(estado).startswith(f"- CT-e {CHAVE_EM_TRANSITO}")
+    assert "amanhã" not in ultima_resposta(estado)
+    assert estado["desfecho"] == "Resolvida" and cenario.chamados.listar() == []
 
 
 def test_guardrail_de_saida_ve_a_pergunta_e_o_resultado_das_acoes():

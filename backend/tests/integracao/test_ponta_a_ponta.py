@@ -24,7 +24,7 @@ from horatio.nucleo.falsos import JevFalso, ModeloFalso
 from horatio.nucleo.modelos import FabricaDeModelos
 from horatio.observabilidade.langfuse import Observabilidade
 from horatio.rag.busca import RetrieverFalso
-from tests.apoio import CHAMADO, CHUNK_PRAZO, SEM_PREFERENCIAS, tool_call
+from tests.apoio import CHAMADO, CHUNK_PRAZO, SEM_PREFERENCIAS
 from tests.integracao.conftest import sessao_de
 
 pytestmark = pytest.mark.integracao
@@ -95,7 +95,7 @@ def test_rastreia_com_a_sessao_de_quem_enviou(banco, pool):
     sistema = Sistema(
         banco,
         pool,
-        [tool_call("rastrear_embarque", {"nota_fiscal": 1001}), "Está em trânsito."],
+        ["Está em trânsito."],
         JevFalso(choices={"intencao": "transacao"}),
     )
 

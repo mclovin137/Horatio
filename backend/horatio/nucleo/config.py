@@ -50,7 +50,9 @@ class Config(BaseSettings):
     # O bge é multilíngue e o que mais acerta, mas o mais lento; o ColBERT foi treinado em inglês
     # (docs/avaliacoes/fase-8c-reranker.md).
     reranker: Literal["colbert", "bge", "nenhum"] = "bge"
-    self_querying: bool = True
+    # O filtro que um modelo pequeno sugere esconde o documento certo: "prazo de avaria" virava
+    # tipo=politica, e o prazo está num procedimento. Vale a pena com uma base bem maior.
+    self_querying: bool = False
     minimo_candidatos_filtrados: int = 3
     # Trechos que cada busca (densa e por palavras) entrega para a fusão e o reranker.
     candidatos_da_busca: int = 20
