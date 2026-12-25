@@ -5,7 +5,7 @@ Segue as semanas do projeto Horatio no Caderno de Ciência da Computação. "Med
 | Etapa | Pronto quando | Situação |
 |---|---|---|
 | 1. Base e observabilidade | O sistema responde sem chave nenhuma, e cada turno vira um trace | concluída; o trace no Langfuse local ainda não foi conferido |
-| 2. Conjunto dourado e harness | 51 perguntas de busca e 59 cenários do agente, com `dev` e `teste` separados | concluída; os 40 rótulos do juiz são sugestões e esperam revisão humana |
+| 2. Conjunto dourado e harness | 51 perguntas de busca e 66 cenários do agente, com `dev` e `teste` separados | concluída; os 40 rótulos do juiz são sugestões e esperam revisão humana |
 | 3. Busca | Recall@5 de 0,85 ou mais | concluída: [1,00](avaliacoes.md), numa base pequena |
 | 4. Ferramentas do Ariel | Rastreio, lista e cotação no escopo do cliente | concluída, conferida contra o Ariel de verdade |
 | 5. Telas | Chat, central de chamados, revisão e avaliação | concluída |
