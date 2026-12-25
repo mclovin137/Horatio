@@ -44,7 +44,9 @@ from horatio.evals.relatorio import (
 from horatio.memoria.procedural import escrever_procedural
 from horatio.memoria.store import criar_store_em_memoria
 from horatio.nucleo.config import Config
+from horatio.nucleo.mensagens import resultados_das_acoes
 from horatio.observabilidade.langfuse import Observabilidade
+from horatio.rag.busca import formatar_chunks
 
 PASTA_DADOS = Path(__file__).parent / "dados"
 NOME_DATASET = "golden_agente"
@@ -258,7 +260,10 @@ class ExecutorDeCenarios:
         if resposta:
             yield "juiz"
             veredito = julgar_resolucao(
-                self.composicao.juiz(), mensagem=cenario.conversa(), resposta=resposta
+                self.composicao.juiz(),
+                mensagem=cenario.conversa(),
+                resposta=resposta,
+                dados=dados_consultados(estado),
             )
         return ResultadoDoCenario(
             cenario,
@@ -269,6 +274,12 @@ class ExecutorDeCenarios:
             reprovacoes=reprovacoes,
             duracao_s=time.perf_counter() - inicio,
         )
+
+
+def dados_consultados(estado: dict) -> list[str]:
+    """O que as Ações e a busca trouxeram no turno, para o juiz conferir a resposta."""
+    trechos = [formatar_chunks([c]) for c in estado.get("contexto") or []]
+    return [*trechos, *resultados_das_acoes(estado["messages"])]
 
 
 class Composicao(Protocol):

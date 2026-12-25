@@ -258,3 +258,11 @@ def test_modelo_falso_sem_roteiro_devolve_instancia_padrao_do_schema():
     assert resultado.categoria == "troca"
     assert resultado.prioridade == "media"
     assert "modelo falso" in resultado.resumo
+
+
+def test_o_ollama_tem_limite_de_tamanho_e_de_espera():
+    """Sem eles, um modelo em laço segura o worker para todo mundo."""
+    fabrica = FabricaDeModelos(Config(_env_file=None))
+    for modelo in (fabrica.gerador(), fabrica.trabalhador(), fabrica.juiz()):
+        assert modelo.num_predict == 1024
+        assert modelo.client_kwargs == {"timeout": 300}

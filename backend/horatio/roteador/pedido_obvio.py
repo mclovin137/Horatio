@@ -20,6 +20,18 @@ _MEUS_EMBARQUES = re.compile(
     r"\b(?:meus\s+(?:[úu]ltimos\s+)?(?:embarques|fretes|envios)|minhas\s+(?:cargas|entregas))\b",
     re.IGNORECASE,
 )
+# "tem alguma carga minha atrasada?" e "onde está minha carga?", sem número.
+_ALGUM_MEU = re.compile(
+    r"\b(?:algum(?:a)?|quais|que)\s+(?:cargas?|embarques?|fretes?|entregas?|envios?)\s+"
+    r"(?:minhas?|meus?)\b"
+    r"|\b(?:onde|cad[êe])\b[^.!?]{0,12}\b(?:minha\s+(?:carga|entrega)|meu\s+(?:embarque|frete|envio))\b",
+    re.IGNORECASE,
+)
+_QUER_COTAR = re.compile(
+    r"\b(?:quero|queria|preciso|gostaria\s+de|pode|poderia|vamos)\b[^.!?]{0,20}"
+    r"\b(?:cotar|uma\s+cota[çc][ãa]o)\b",
+    re.IGNORECASE,
+)
 _PESO = re.compile(r"\d\s*(?:kg|quilos?|toneladas?)\b", re.IGNORECASE)
 _DE_COTACAO = re.compile(
     r"\bm3\b|m³|metros?\s+c[úu]bicos?|\bcota\w*|\bfrete\b|\bquanto\s+(?:fica|custa|sai|d[áa])\b",
@@ -33,9 +45,13 @@ def acao_obvia(mensagem: str) -> tuple[str, dict] | None:
         return (RASTREAR, {"chave_cte": chaves.pop()}) if len(chaves) == 1 else None
     if notas := set(_NOTA.findall(mensagem)):
         return (RASTREAR, {"nota_fiscal": int(notas.pop())}) if len(notas) == 1 else None
-    return (LISTAR, {}) if _MEUS_EMBARQUES.search(mensagem) else None
+    pergunta_por_todos = _MEUS_EMBARQUES.search(mensagem) or _ALGUM_MEU.search(mensagem)
+    return (LISTAR, {}) if pergunta_por_todos else None
 
 
 def pede_cotacao(mensagem: str) -> bool:
-    """Peso junto de volume, frete ou preço. Os dados quem extrai é o modelo."""
-    return bool(_PESO.search(mensagem) and _DE_COTACAO.search(mensagem))
+    """Um pedido claro de cotação, ou peso junto de volume, frete ou preço. Os dados quem extrai é o
+    modelo."""
+    return bool(_QUER_COTAR.search(mensagem)) or bool(
+        _PESO.search(mensagem) and _DE_COTACAO.search(mensagem)
+    )

@@ -1,8 +1,10 @@
 """A comparação pareada: o que conta é a discordância, e os grupos críticos não podem piorar."""
 
+import json
+
 import pytest
 
-from horatio.evals.comparacao import bootstrap, comparar, mcnemar
+from horatio.evals.comparacao import bootstrap, comparar, mcnemar, mesmo_juiz
 
 
 def caso(i: int, certo: bool, grupo: str = "duvida", erro: str | None = None) -> dict:
@@ -63,3 +65,18 @@ def test_so_compara_casos_dos_dois_lados():
     r = da_acao([[caso(1, True), caso(2, True)]], [[caso(2, True), caso(3, False)]])
     assert r.n == 1
     assert comparar([[caso(1, True)]], [[caso(2, True)]]) == []
+
+
+def test_com_outro_juiz_as_notas_dele_ficam_de_fora(tmp_path):
+    def rodada(nome: str, versao: int):
+        contexto = {"juiz": "llama3.1:8b", "prompts": {"juiz_resolucao": versao, "agente": versao}}
+        (tmp_path / nome).write_text(json.dumps({"contexto": contexto}), encoding="utf-8")
+        return tmp_path / nome
+
+    a, b = rodada("a.json", 1), rodada("b.json", 2)
+    assert mesmo_juiz([a, a]) is True
+    assert mesmo_juiz([a, b]) is False
+
+    casos = [caso(1, True) | {"juiz": {"aprovada": True}}]
+    assert "resolucao" in {p.medida for p in comparar([casos], [casos])}
+    assert "resolucao" not in {p.medida for p in comparar([casos], [casos], com_juiz=False)}

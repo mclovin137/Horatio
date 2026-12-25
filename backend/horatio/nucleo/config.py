@@ -36,6 +36,10 @@ class Config(BaseSettings):
     ollama_url: str = "http://localhost:11434"
     # O padrão do Ollama corta o começo do prompt, onde ficam as regras, sem avisar.
     ollama_contexto: int = Field(default=8192, ge=4096)
+    # Um modelo pequeno às vezes entra em laço e escreve sem parar. Sem estes dois limites, uma
+    # conversa só segurou o worker por mais de uma hora.
+    ollama_maximo_de_tokens: int = Field(default=1024, ge=128)
+    ollama_espera_segundos: float = Field(default=300, gt=0)
     # Quem decide Guardrails e Roteador: o trabalhador (`llm`) ou o Jev, da TypeSafe.
     decisor: Literal["llm", "jev"] = "llm"
 

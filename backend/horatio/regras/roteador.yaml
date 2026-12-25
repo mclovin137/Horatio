@@ -13,7 +13,7 @@
 # fronteira entre duas intenções são os melhores exemplos para melhorar este texto.
 
 nome: roteador
-versao: 1
+versao: 2
 
 regras:
   intencao:
@@ -28,8 +28,8 @@ regras:
         fala de um embarque específico nem pede que algo seja feito.
       transacao: >-
         Quer que algo seja verificado ou feito com os dados dele: saber onde está uma carga,
-        rastrear por CT-e ou nota fiscal, listar embarques, cotar um frete ou relatar problema num
-        embarque específico. Inclui responder uma pergunta que o chatbot acabou de fazer, como
+        rastrear por CT-e ou nota fiscal, listar embarques, saber quanto custa um frete que quer
+        mandar, mesmo sem dar os dados ainda, ou relatar problema num embarque específico. Inclui responder uma pergunta que o chatbot acabou de fazer, como
         informar um número ou concordar em abrir um Chamado.
       quer_humano: >-
         Pede explicitamente para falar com uma pessoa, um atendente ou um humano, ou mostra

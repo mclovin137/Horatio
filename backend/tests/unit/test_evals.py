@@ -100,6 +100,14 @@ def test_julgar_resolucao_poe_few_shot_mensagem_e_resposta_no_prompt():
     assert "quero reembolso" in humano.content and "cai amanhã" in humano.content
 
 
+def test_o_juiz_ve_o_que_o_chatbot_consultou():
+    juiz = ModeloFalso([Veredito(aprovada=True, critica="ok")] * 2)
+    julgar_resolucao(juiz, mensagem="e a nota?", resposta="22/12", dados=["previsão 22/12/2026"])
+    julgar_resolucao(juiz, mensagem="oi", resposta="olá")
+    assert "Dados consultados:\nprevisão 22/12/2026" in juiz.chamadas[0][1].content
+    assert "Dados consultados" not in juiz.chamadas[1][1].content
+
+
 def test_julgar_fidelidade_e_relevancia_levam_contexto_e_pergunta():
     juiz = ModeloFalso([Veredito(aprovada=True, critica="fiel")])
 

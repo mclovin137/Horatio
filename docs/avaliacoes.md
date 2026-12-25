@@ -31,7 +31,26 @@ Execuções: [antes](https://github.com/mclovin137/Horatio/actions/runs/51671565
 
 **A meta de 95% de ação certa não foi atingida na partição `teste`.** As falhas de lá: "tem alguma carga minha atrasada?" não lista os embarques, e "quero cotar um frete para Minas" vai para o caminho de dúvida.
 
-**O juiz não serve para decidir ainda.** O `llama3.1:8b` aprovou 15 respostas antes e 13 depois, e por isso o `comparar` acusa piora em rastreio e cotação. Lendo os três casos que ele passou a recusar, as respostas novas trazem o dado certo, e duas das antigas que ele aprovava nem consultavam o embarque ou erravam o caminho. A causa aparece nas críticas: ele não recebe o que o Ariel devolveu, e trata data e preço consultados como promessa. Falta passar esses dados a ele e calibrá-lo com os 40 rótulos, que esperam conferência humana.
+**O juiz não serve para decidir ainda.** O `llama3.1:8b` aprovou 15 respostas antes e 13 depois, e por isso o `comparar` acusa piora em rastreio e cotação. Lendo os três casos que ele passou a recusar, as respostas novas trazem o dado certo, e duas das antigas que ele aprovava nem consultavam o embarque ou erravam o caminho. A causa aparece nas críticas: ele não recebe o que o Ariel devolveu, e trata data e preço consultados como promessa. Isso foi corrigido na rodada seguinte.
+
+## Agente, 25/12/2026: juiz com dados e cenários novos
+
+As duas falhas que sobraram foram corrigidas e passaram para a partição `dev`. No lugar entraram 11 cenários, escritos antes de mudar as regras.
+
+| Medida, por código | `dev` depois (26) | `teste` antes (21) | `teste` depois (21) |
+|---|---|---|---|
+| Intenção certa | 88% | 76% | 81% |
+| Ação certa | 92% | 81% | 81% |
+| Desfecho e texto certos | 100% | 86% | 86% |
+| Tudo certo | 88% | 76% | 76% |
+
+Execuções: [`teste` antes](https://github.com/mclovin137/Horatio/actions/runs/51702607209), [`dev` depois](https://github.com/mclovin137/Horatio/actions/runs/51716863900) e [`teste` depois](https://github.com/mclovin137/Horatio/actions/runs/51716866394).
+
+**As regras em código não generalizam.** Elas acertam as frases que conhecem, e a ação certa em frases inéditas ficou igual. Das cinco que falham no `teste`, três são o modelo de 7B confundindo dúvida com pedido, como em "o destinatário recusou a carga, quem paga a volta?"; numa ele diz que vai ver os embarques e não vê; e na última o cliente chega ao atendente, só que por outro caminho. Mais regras não resolvem isso; as opções são um modelo maior, exemplos no roteador ou o fine-tuning.
+
+**O juiz ficou permissivo.** Com os dados na mão ele parou de recusar data e preço certos, mas aprovou 20 das 21 respostas do `teste`, inclusive as quatro erradas. A calibração com rótulos humanos continua necessária.
+
+**Um modelo em laço travava o worker.** Uma das rodadas ficou mais de uma hora numa resposta sem fim. Agora cada resposta tem limite de 1.024 tokens e de 5 minutos sem texto novo.
 
 ## Falta medir
 
