@@ -46,7 +46,7 @@ As duas falhas que sobraram foram corrigidas e passaram para a partição `dev`.
 
 Execuções: [`teste` antes](https://github.com/mclovin137/Horatio/actions/runs/51702607209), [`dev` depois](https://github.com/mclovin137/Horatio/actions/runs/51716863900) e [`teste` depois](https://github.com/mclovin137/Horatio/actions/runs/51716866394).
 
-**As regras em código não generalizam.** Elas acertam as frases que conhecem, e a ação certa em frases inéditas ficou igual. Das cinco que falham no `teste`, quatro são o modelo de 7B confundindo dúvida com pedido, como em "o destinatário recusou a carga, quem paga a volta?". Mais regras não resolvem isso; as opções são um modelo maior, exemplos no roteador ou o fine-tuning.
+**As regras em código não generalizam.** Elas acertam as frases que conhecem, e a ação certa em frases inéditas ficou igual. Das cinco que falham no `teste`, três são o modelo de 7B confundindo dúvida com pedido, como em "o destinatário recusou a carga, quem paga a volta?"; numa ele diz que vai ver os embarques e não vê; e na última o cliente chega ao atendente, só que por outro caminho. Mais regras não resolvem isso; as opções são um modelo maior, exemplos no roteador ou o fine-tuning.
 
 **O juiz ficou permissivo.** Com os dados na mão ele parou de recusar data e preço certos, mas aprovou 20 das 21 respostas do `teste`, inclusive as quatro erradas. A calibração com rótulos humanos continua necessária.
 
