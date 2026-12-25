@@ -34,7 +34,7 @@ _PRAZO = re.compile(
     re.IGNORECASE,
 )
 # 14h, 14h30 e 14:00.
-_HORA = re.compile(r"(?<![\d:])(\d{1,2})(?:h(\d{2})?|:(\d{2}))(?![\w:])", re.IGNORECASE)
+_HORA = re.compile(r"(?<![\d:])(\d{1,2})(?:h(\d{2})?|:(\d{2}))(?!\w|:\d)", re.IGNORECASE)
 _CHAVE = re.compile(r"(?<!\d)\d(?:[ .-]?\d){43}(?!\d)")
 
 _BENEFICIO = r"(?:reembols|ressarci|indeniza|estorn|descont|isen[çct]|abon)\w*"

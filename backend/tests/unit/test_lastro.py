@@ -104,6 +104,7 @@ def test_link_nao_sai_na_resposta_nem_se_estiver_numa_fonte(link):
         ("Peça até as 14:00.", "Pedidos feitos até as 14h", True),
         ("Peça até 14h30.", "Pedidos feitos até as 14:30", True),
         ("Respondemos em 48h.", "em até 48 horas", True),
+        ("Coletado às 09:00.", "- 14/12/2026 09:00: Coleta realizada", True),
         ("São 7 dias úteis.", "em até 7 dias corridos", False),
         ("São 7 dias.", "em até 7 dias corridos", True),
     ],
