@@ -32,8 +32,8 @@ regras:
       transacao: >-
         Quer que algo seja verificado ou feito com os dados dele: saber onde está uma carga,
         rastrear por CT-e ou nota fiscal, listar embarques, saber quanto custa um frete que quer
-        mandar, mesmo sem dar os dados ainda, ou relatar problema num embarque específico. Inclui responder uma pergunta que o chatbot acabou de fazer, como
-        informar um número ou concordar em abrir um Chamado.
+        mandar, mesmo sem dar os dados ainda, ou relatar problema num embarque específico. Inclui
+        responder uma pergunta que o chatbot acabou de fazer, como informar um número ou concordar em abrir um Chamado.
         Exemplos: "e a minha mercadoria, já saiu?"; "teve ocorrência em algum envio meu?"; "quero
         saber o preço para mandar uma máquina para o Paraná"; "cancela o embarque da semana
         passada".

@@ -25,6 +25,7 @@ from langchain_core.messages import (
     ToolCall,
     ToolMessage,
 )
+from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import BaseTool
 from langgraph.runtime import Runtime
 from langgraph.types import Command
@@ -46,6 +47,7 @@ from horatio.acoes.tools import (
 )
 from horatio.ariel.tipos import AbrirAriel, Papel
 from horatio.grafo.estado import EstadoDaConversa, inicio_do_turno
+from horatio.grafo.sem_consulta import COBRANCA, pede_qual_embarque, so_promete
 from horatio.guardrails.entrada import REGRAS as REGRAS_DE_ENTRADA
 from horatio.guardrails.entrada import avaliar_entrada
 from horatio.guardrails.lastro import conferir
@@ -79,7 +81,7 @@ from horatio.nucleo.modelos import FabricaDeModelos
 from horatio.observabilidade.langfuse import Observabilidade
 from horatio.prompts import Prompt, carregar_prompt
 from horatio.rag.busca import Retriever, formatar_chunks
-from horatio.roteador.pedido_obvio import acao_obvia
+from horatio.roteador.pedido_obvio import LISTAR, acao_obvia
 from horatio.roteador.roteador import REGRAS as REGRAS_DO_ROTEADOR
 from horatio.roteador.roteador import rotear
 
@@ -247,18 +249,28 @@ class NosDoGrafo:
             for m in mensagens_do_turno(estado["messages"])
         )
         if not pedidos and (obvia := acao_obvia(texto_da_ultima_do_cliente(estado["messages"]))):
-            nome, args = obvia
-            chamada = {"name": nome, "args": args, "id": f"obvia-{uuid.uuid4().hex}"}
-            pedido = AIMessage(content="", tool_calls=[chamada])
-            return Command(goto="agente", update={"messages": [pedido]})
+            return self._pedir(*obvia)
         modelo = gerador if pedidos >= MAXIMO_DE_PASSOS else gerador.bind_tools(self._tools(estado))
-        resposta = modelo.invoke(
-            [self._prompt_de_sistema(prompt, estado), *estado["messages"]],
-            config={"metadata": prompt.metadata()},
-        )
+        entrada = [self._prompt_de_sistema(prompt, estado), *estado["messages"]]
+        config: RunnableConfig = {"metadata": prompt.metadata()}
+        resposta = modelo.invoke(entrada, config=config)
+        if not pedidos and not resposta.tool_calls and so_promete(str(resposta.content)):
+            # Uma segunda chance, fora do histórico. Se ele insistir em perguntar qual é o
+            # embarque, a lista responde: é leitura, e só dos embarques da própria sessão.
+            cobranca = [AIMessage(str(resposta.content)), HumanMessage(COBRANCA)]
+            resposta = modelo.invoke([*entrada, *cobranca], config=config)
+            if not resposta.tool_calls and pede_qual_embarque(str(resposta.content)):
+                return self._pedir(LISTAR, {})
         if resposta.tool_calls:
             return Command(goto="agente", update={"messages": [resposta]})
         return Command(goto="guardrail_saida", update={"resposta_candidata": str(resposta.content)})
+
+    @staticmethod
+    def _pedir(nome: str, args: dict[str, Any]) -> Command[Literal["agente"]]:
+        """Um pedido de Ação que sai do código, no mesmo formato do que sai do modelo."""
+        chamada = {"name": nome, "args": args, "id": f"obvia-{uuid.uuid4().hex}"}
+        pedido = AIMessage(content="", tool_calls=[chamada])
+        return Command(goto="agente", update={"messages": [pedido]})
 
     def _executar_acoes(
         self, estado: EstadoDaConversa, chamadas: Sequence[ToolCall]
