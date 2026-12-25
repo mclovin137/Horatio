@@ -25,7 +25,6 @@ from langchain_core.messages import (
     ToolCall,
     ToolMessage,
 )
-from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import BaseTool
 from langgraph.runtime import Runtime
 from langgraph.types import Command
@@ -47,7 +46,6 @@ from horatio.acoes.tools import (
 )
 from horatio.ariel.tipos import AbrirAriel, Papel
 from horatio.grafo.estado import EstadoDaConversa, inicio_do_turno
-from horatio.grafo.sem_consulta import COBRANCA, pede_qual_embarque, so_promete
 from horatio.guardrails.entrada import REGRAS as REGRAS_DE_ENTRADA
 from horatio.guardrails.entrada import avaliar_entrada
 from horatio.guardrails.lastro import conferir
@@ -81,7 +79,7 @@ from horatio.nucleo.modelos import FabricaDeModelos
 from horatio.observabilidade.langfuse import Observabilidade
 from horatio.prompts import Prompt, carregar_prompt
 from horatio.rag.busca import Retriever, formatar_chunks
-from horatio.roteador.pedido_obvio import LISTAR, acao_obvia
+from horatio.roteador.pedido_obvio import acao_obvia, acao_prometida
 from horatio.roteador.roteador import REGRAS as REGRAS_DO_ROTEADOR
 from horatio.roteador.roteador import rotear
 
@@ -237,7 +235,8 @@ class NosDoGrafo:
     ) -> Command[Literal["agente", "guardrail_saida", "escalar"]]:
         """Um passo do loop: ou o modelo pede Ações, ou as Ações pedidas rodam. Depois de
         `MAXIMO_DE_PASSOS` pedidos no turno, ele precisa responder com o que já tem. Quando a
-        mensagem já traz o embarque, a primeira Ação sai do código, sem gastar o modelo."""
+        mensagem já traz o embarque, a primeira Ação sai do código, sem gastar o modelo. Quando o
+        modelo só promete consultar, o código consulta, e a promessa não chega ao Cliente."""
         ultima = estado["messages"][-1]
         if isinstance(ultima, AIMessage) and ultima.tool_calls:
             return self._executar_acoes(estado, ultima.tool_calls)
@@ -251,16 +250,14 @@ class NosDoGrafo:
         if not pedidos and (obvia := acao_obvia(texto_da_ultima_do_cliente(estado["messages"]))):
             return self._pedir(*obvia)
         modelo = gerador if pedidos >= MAXIMO_DE_PASSOS else gerador.bind_tools(self._tools(estado))
-        entrada = [self._prompt_de_sistema(prompt, estado), *estado["messages"]]
-        config: RunnableConfig = {"metadata": prompt.metadata()}
-        resposta = modelo.invoke(entrada, config=config)
-        if not pedidos and not resposta.tool_calls and so_promete(str(resposta.content)):
-            # Uma segunda chance, fora do histórico. Se ele insistir em perguntar qual é o
-            # embarque, a lista responde: é leitura, e só dos embarques da própria sessão.
-            cobranca = [AIMessage(str(resposta.content)), HumanMessage(COBRANCA)]
-            resposta = modelo.invoke([*entrada, *cobranca], config=config)
-            if not resposta.tool_calls and pede_qual_embarque(str(resposta.content)):
-                return self._pedir(LISTAR, {})
+        resposta = modelo.invoke(
+            [self._prompt_de_sistema(prompt, estado), *estado["messages"]],
+            config={"metadata": prompt.metadata()},
+        )
+        if not pedidos and not resposta.tool_calls:
+            pergunta = texto_da_ultima_do_cliente(estado["messages"])
+            if prometida := acao_prometida(pergunta, str(resposta.content)):
+                return self._pedir(*prometida)
         if resposta.tool_calls:
             return Command(goto="agente", update={"messages": [resposta]})
         return Command(goto="guardrail_saida", update={"resposta_candidata": str(resposta.content)})

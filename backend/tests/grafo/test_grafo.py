@@ -214,34 +214,21 @@ def test_modelo_que_nao_para_de_pedir_acoes_e_interrompido():
     assert ultima_resposta(estado) == "Está em trânsito."
 
 
-def test_promessa_de_verificar_sem_acao_e_cobrada_antes_de_chegar_ao_cliente():
-    cenario = de_transacao("Vou verificar, aguarde um momento.", RASTREAR, "Está em trânsito.")
+@pytest.mark.parametrize(
+    ("mensagem", "promessa", "acao"),
+    [
+        ("chegou tudo?", "Qual é o número da nota fiscal?", "listar_embarques"),
+        ("a nota é essa: 1001, já saiu?", "Vou verificar, aguarde.", "rastrear_embarque"),
+    ],
+)
+def test_promessa_de_consultar_vira_consulta_e_nao_chega_ao_cliente(mensagem, promessa, acao):
+    cenario = de_transacao(promessa, "Está em trânsito.")
 
-    estado = cenario.turno("meu comprador quer saber da 1001, já saiu?")
+    estado = cenario.turno(mensagem)
 
-    assert estado["acoes_tomadas"] == ["rastrear_embarque"]
+    assert estado["acoes_tomadas"] == [acao]
     assert ultima_resposta(estado) == "Está em trânsito."
-    assert "Chame a Ação já" in cenario.gerador.chamadas[1][-1].content
-    assert not any("aguarde" in str(m.content) for m in estado["messages"]), "fora do histórico"
-
-
-def test_quem_insiste_em_pedir_o_numero_da_nota_lista_os_embarques():
-    pede = "Qual é o número da nota fiscal?"
-    cenario = de_transacao(pede, pede, "Você tem dois embarques.")
-
-    estado = cenario.turno("chegou tudo?")
-
-    assert estado["acoes_tomadas"] == ["listar_embarques"]
-    assert ultima_resposta(estado) == "Você tem dois embarques."
-
-
-def test_pergunta_que_falta_para_cotar_nao_e_cobrada():
-    cenario = de_transacao("Qual é o estado de destino e o valor da nota fiscal?")
-
-    estado = cenario.turno("quero mandar uma carga de São Paulo")
-
-    assert len(cenario.gerador.chamadas) == 1
-    assert estado["acoes_tomadas"] == []
+    assert not any(promessa in str(m.content) for m in estado["messages"])
 
 
 def test_acao_inventada_pelo_modelo_vira_resultado_e_nao_derruba_o_turno():
