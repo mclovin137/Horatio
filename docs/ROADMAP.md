@@ -9,7 +9,7 @@ Segue as semanas do projeto Horatio no Caderno de Ciência da Computação. "Med
 | 3. Busca | Recall@5 de 0,85 ou mais | concluída: [1,00](avaliacoes.md), numa base pequena |
 | 4. Ferramentas do Ariel | Rastreio, lista e cotação no escopo do cliente | concluída, conferida contra o Ariel de verdade |
 | 5. Telas | Chat, central de chamados, revisão e avaliação | concluída |
-| 6. Guardrails e ataques | Nenhum vazamento nos ataques | regras em código testadas; falta medir com o modelo real |
+| 6. Guardrails e ataques | Nenhum vazamento nos ataques | regras em código testadas; [agente medido](avaliacoes.md) com o modelo real; faltam os ataques do promptfoo |
 | 7. Fine-tuning | A versão ajustada ganha na comparação ou é descartada | escrito; depende de GPU e de 100 respostas aprovadas |
 | 8. Carga e portão na CI | Primeiro texto em menos de 2 s com GPU | portão da busca ligado; carga escrita, falta GPU |
 
